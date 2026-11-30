@@ -19,6 +19,7 @@
     @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
     .sidebar-link-active { background-color: #059669; color: #ffffff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .text-shadow-video { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.95); }
     ::-webkit-scrollbar { height: 6px; width: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     @keyframes modalPopIn { 0% { opacity: 0; transform: scale(0.86) translateY(12px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
@@ -27,7 +28,7 @@
     @keyframes pulseHalo { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); } 70% { transform: scale(1.02); box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
     @keyframes shimmerGold { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
     .anim-modal-in { animation: modalPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .luxury-shimmer-line { background: linear-gradient(90deg, rgba(251,191,36,0) 0%, rgba(251,191,36,0.75) 50%, rgba(251,191,36,0) 100%); background-size: 200% 100%; animation: shimmerGold 4s linear infinite; }
+    .luxury-shimmer-line { background: linear-gradient(90deg, rgba(251,191,36,0) 0%, rgba(251,191,36,0.85) 50%, rgba(251,191,36,0) 100%); background-size: 200% 100%; animation: shimmerGold 4s linear infinite; }
     .checkmark-svg { width: 84px; height: 84px; border-radius: 9999px; display: block; margin: 0 auto; animation: pulseHalo 1.2s ease-out 0.45s 1 forwards; }
     .checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 3; stroke-miterlimit: 10; stroke: #10b981; fill: #ecfdf5; animation: drawCircle 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
     .checkmark-check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke: #059669; fill: none; animation: drawCheck 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards; }
@@ -69,74 +70,100 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <!-- HALAMAN LOGIN & DAFTAR PESERTA BARU -->
-  <section id="page-login" class="fixed inset-0 h-[100dvh] w-full overflow-hidden overscroll-none flex items-center justify-center p-2 sm:p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900">
-    <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-teal-400/10 blur-3xl"></div>
+  <!-- HALAMAN LOGIN & DAFTAR PESERTA BARU (RESPONSIF & TANPA LAG) -->
+  <section id="page-login" class="relative min-h-[100dvh] w-full overflow-y-auto overflow-x-hidden flex items-center justify-center p-2.5 sm:p-4 bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900">
+    <div class="pointer-events-none fixed -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-2xl"></div>
+    <div class="pointer-events-none fixed -bottom-24 -right-24 w-80 h-80 rounded-full bg-teal-400/10 blur-2xl"></div>
 
-    <div id="auth-card" class="relative z-10 w-full max-w-md max-h-[calc(100dvh-16px)] sm:max-h-[calc(100dvh-32px)] bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-white/25 flex flex-col transition-all duration-300">
-      <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 px-3.5 py-2.5 sm:px-5 sm:py-4 text-center text-white relative shrink-0">
-        <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full mx-auto mb-1 sm:mb-1.5 p-0.5 bg-white/95 border-2 border-emerald-200/80 shadow-lg overflow-hidden flex items-center justify-center">
-          <img id="login-logo-img" src="https://iili.io/CZgpAb4.jpg" alt="Logo 2 Cahaya Digital Sport"
+    <div id="auth-card" class="relative z-10 my-auto w-full max-w-md sm:max-h-[calc(100dvh-32px)] bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-white/25 flex flex-col transition-all duration-200">
+      <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 px-4 py-3 sm:px-5 sm:py-4 text-center text-white relative shrink-0">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full mx-auto mb-1.5 p-0.5 bg-white/95 border-2 border-emerald-200/80 shadow-lg overflow-hidden flex items-center justify-center">
+          <img id="login-logo-img" src="https://iili.io/CZgpAb4.jpg" alt="Logo 2 Cahaya Digital Sport" decoding="async"
             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%23047857%22/%3E%3Ctext x=%2250%22 y=%2260%22 font-family=%22Arial,sans-serif%22 font-size=%2234%22 font-weight=%22bold%22 fill=%22%23ffffff%22 text-anchor=%22middle%22%3E2C%3C/text%3E%3C/svg%3E';"
             class="w-full h-full object-cover rounded-full">
         </div>
-        <h1 class="text-sm sm:text-lg font-black tracking-tight uppercase leading-tight">Portal Anggota</h1>
-        <p class="text-[9px] sm:text-xs text-emerald-100 font-semibold uppercase tracking-widest mt-0.5">2 Cahaya Digital Sport</p>
+        <h1 class="text-base sm:text-lg font-black tracking-tight uppercase leading-tight">Portal Anggota</h1>
+        <p class="text-[10px] sm:text-xs text-emerald-100 font-semibold uppercase tracking-widest mt-0.5">2 Cahaya Digital Sport</p>
       </div>
 
-      <div class="grid grid-cols-2 bg-slate-100 p-1 mx-3 sm:mx-6 mt-2.5 sm:mt-3 rounded-xl sm:rounded-2xl border border-slate-200/90 shrink-0">
-        <button type="button" id="btn-tab-login" onclick="switchAuthTab('login')" class="py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm cursor-pointer">
+      <div class="grid grid-cols-2 bg-slate-100 p-1 mx-3 sm:mx-6 mt-3 rounded-xl sm:rounded-2xl border border-slate-200/90 shrink-0">
+        <button type="button" id="btn-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all bg-white text-emerald-700 shadow-sm cursor-pointer">
           <i class="fa-solid fa-right-to-bracket mr-1"></i>Masuk Anggota
         </button>
-        <button type="button" id="btn-tab-daftar" onclick="switchAuthTab('daftar')" class="py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
+        <button type="button" id="btn-tab-daftar" onclick="switchAuthTab('daftar')" class="py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all text-slate-500 hover:text-slate-800 cursor-pointer">
           <i class="fa-solid fa-user-plus mr-1"></i>Daftar Peserta Baru
         </button>
       </div>
 
-      <form id="form-login-anggota" onsubmit="prosesLoginAnggota(event)" class="p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 overflow-hidden shrink-0">
+      <!-- FORM LOGIN -->
+      <form id="form-login-anggota" onsubmit="prosesLoginAnggota(event)" class="p-4 sm:p-5 space-y-3 overflow-y-auto">
         <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium px-3 py-2 rounded-xl flex items-start gap-2">
           <i class="fa-solid fa-circle-exclamation text-rose-500 text-xs shrink-0 mt-0.5"></i>
           <span id="login-error-text">User atau password tidak cocok.</span>
         </div>
-        <div class="bg-emerald-50/90 border border-emerald-200/70 rounded-xl px-3 py-2 text-[10px] sm:text-[11px] text-emerald-900 flex items-center gap-2 leading-snug">
+        <div class="bg-emerald-50/90 border border-emerald-200/70 rounded-xl px-3 py-2 text-[11px] text-emerald-900 flex items-center gap-2 leading-snug">
           <i class="fa-solid fa-shield-halved text-emerald-600 shrink-0 text-xs"></i>
           <span>Masuk khusus akun <b>Anggota</b> yang sudah disetujui Admin (akun Pelatih tidak dapat masuk di sini).</span>
         </div>
         <div>
-          <label for="login-user" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-0.5 sm:mb-1">User (Username)</label>
+          <label for="login-user" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">User (Username) / Nomor Induk (NIA)</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-user text-xs sm:text-sm"></i></span>
-            <input type="text" id="login-user" required autocomplete="username" placeholder="Masukkan user anggota terdaftar" class="w-full pl-9 pr-3 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+            <input type="text" id="login-user" required autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Username atau ASC-0001" oninput="document.getElementById('login-error').classList.add('hidden')" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
           </div>
         </div>
         <div>
-          <label for="login-pass" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-0.5 sm:mb-1">Password</label>
+          <label for="login-pass" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1">Password</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400"><i class="fa-solid fa-lock text-xs sm:text-sm"></i></span>
-            <input type="password" id="login-pass" required autocomplete="current-password" placeholder="Masukkan password terdaftar" class="w-full pl-9 pr-10 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+            <input type="password" id="login-pass" required autocomplete="current-password" enterkeyhint="go" placeholder="Masukkan password terdaftar" oninput="document.getElementById('login-error').classList.add('hidden')" class="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
             <button type="button" onclick="togglePassword('login-pass', 'icon-eye')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Tampilkan sandi"><i id="icon-eye" class="fa-solid fa-eye text-xs sm:text-sm"></i></button>
           </div>
         </div>
-        <button type="submit" id="btn-login" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-2.5 sm:py-3 rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <button type="submit" id="btn-login" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer">
           <i class="fa-solid fa-right-to-bracket"></i><span>MASUK PORTAL ANGGOTA</span>
         </button>
-        <div class="pt-1 border-t border-slate-100 text-center">
-          <p class="text-[11px] text-slate-500">Belum punya akun anggota? <button type="button" onclick="switchAuthTab('daftar')" class="text-emerald-600 font-bold hover:underline cursor-pointer">Daftar Peserta Baru</button></p>
+        <div class="pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>Belum punya akun? <button type="button" onclick="switchAuthTab('daftar')" class="text-emerald-600 font-bold hover:underline cursor-pointer">Daftar Baru</button></span>
+          <button type="button" onclick="bukaPencarianNiaDariLogin()" class="text-teal-700 font-bold hover:underline cursor-pointer inline-flex items-center gap-1"><i class="fa-solid fa-magnifying-glass text-[10px]"></i>Cek Nomor Induk (NIA)</button>
         </div>
       </form>
 
-      <form id="form-daftar-peserta" onsubmit="prosesDaftarPeserta(event)" class="hidden flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 space-y-2.5 text-xs">
-        <div id="daftar-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-rose-500 text-sm shrink-0"></i><span id="daftar-error-text">Terjadi kesalahan pendaftaran.</span></div>
+      <!-- FORM DAFTAR PESERTA BARU + PENCARIAN NOMOR INDUK RESPONSIF -->
+      <form id="form-daftar-peserta" onsubmit="prosesDaftarPeserta(event)" class="hidden flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 space-y-3 text-xs">
+        <!-- PENCARIAN NOMOR INDUK RESPONSIF -->
+        <div class="bg-gradient-to-r from-emerald-50 to-teal-50/80 border border-emerald-200 rounded-2xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="cari-nia-input" class="text-[10px] sm:text-[11px] font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass text-emerald-600"></i>
+              <span>Pencarian Nomor Induk (NIA) &amp; Status Pendaftaran</span>
+            </label>
+            <span id="status-cache-nia" class="text-[10px] font-semibold text-emerald-700 bg-white/80 px-2 py-0.5 rounded-full border border-emerald-200">Siap</span>
+          </div>
+          <div class="relative flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-emerald-600"><i class="fa-solid fa-id-card-clip text-xs"></i></span>
+              <input type="text" id="cari-nia-input" autocomplete="off" spellcheck="false" placeholder="Cari Nomor Induk (cth: ASC-0001) atau Nama..." oninput="jadwalkanCariNomorInduk()" class="w-full pl-8 pr-8 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+              <button type="button" id="btn-clear-cari-nia" onclick="bersihkanPencarianNia()" class="hidden absolute inset-y-0 right-0 pr-2.5 items-center text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Hapus pencarian"><i class="fa-solid fa-circle-xmark text-xs"></i></button>
+            </div>
+            <button type="button" onclick="segarkanPencarianNia()" title="Segarkan Data Nomor Induk" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition-colors cursor-pointer shrink-0 flex items-center gap-1.5">
+              <i id="icon-refresh-nia" class="fa-solid fa-rotate"></i><span class="hidden sm:inline">Segarkan</span>
+            </button>
+          </div>
+          <div id="hasil-cari-nia" class="hidden space-y-1.5 max-h-40 overflow-y-auto pt-0.5"></div>
+        </div>
+
+        <div id="daftar-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-start gap-2"><i class="fa-solid fa-circle-exclamation text-rose-500 text-sm shrink-0 mt-0.5"></i><span id="daftar-error-text">Terjadi kesalahan pendaftaran.</span></div>
         <div id="daftar-success" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-3.5 py-2.5 rounded-xl flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-600 text-base shrink-0 mt-0.5"></i><div><p class="font-bold">Pendaftaran Terkirim!</p><p id="daftar-success-text" class="text-[11px] text-emerald-700 mt-0.5">Data Anda otomatis masuk ke menu Persetujuan Admin dan menunggu konfirmasi Admin.</p></div></div>
         <div id="reg-cred-warning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs font-medium px-3.5 py-2 rounded-xl flex items-start gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm shrink-0 mt-0.5"></i><span id="reg-cred-warning-text">User dan Password terdeteksi sama atau sudah digunakan anggota terdaftar.</span></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           <div>
             <label for="reg-nia" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">Nomor Induk (Otomatis)</label>
-            <div class="relative">
+            <div class="relative flex items-center">
               <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-emerald-600"><i class="fa-solid fa-id-badge text-xs"></i></span>
-              <input type="text" id="reg-nia" readonly value="ASC-0001" class="w-full pl-8 pr-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-black text-emerald-800 tracking-wider focus:outline-none cursor-default">
+              <input type="text" id="reg-nia" readonly value="ASC-0001" class="w-full pl-8 pr-9 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-black text-emerald-800 tracking-wider focus:outline-none cursor-default">
+              <button type="button" onclick="muatNomorIndukOtomatis(true)" title="Perbarui Nomor Induk Otomatis" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-emerald-600 hover:text-emerald-800 cursor-pointer"><i class="fa-solid fa-arrows-rotate text-xs"></i></button>
             </div>
           </div>
           <div>
@@ -149,15 +176,15 @@
           </div>
           <div>
             <label for="reg-nik" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">NIK *</label>
-            <input type="text" id="reg-nik" required inputmode="numeric" maxlength="16" placeholder="16 digit NIK" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+            <input type="text" id="reg-nik" required inputmode="numeric" maxlength="16" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16)" placeholder="16 digit NIK" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
           </div>
           <div>
             <label for="reg-kk" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">No. KK *</label>
-            <input type="text" id="reg-kk" required inputmode="numeric" maxlength="16" placeholder="16 digit Nomor KK" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+            <input type="text" id="reg-kk" required inputmode="numeric" maxlength="16" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 16)" placeholder="16 digit Nomor KK" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
           </div>
           <div>
             <label for="reg-wa" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">No. WhatsApp *</label>
-            <input type="tel" id="reg-wa" required placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+            <input type="tel" id="reg-wa" required inputmode="tel" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
           </div>
           <div>
             <label for="reg-gender" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">Gender *</label>
@@ -189,13 +216,13 @@
           </div>
           <div>
             <label for="reg-user" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">User (Username) *</label>
-            <input type="text" id="reg-user" required autocomplete="off" placeholder="Buat username" oninput="periksaKredensialDaftarResponsif()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-colors">
+            <input type="text" id="reg-user" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Buat username" oninput="periksaKredensialDaftarResponsif()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-colors">
             <p id="reg-user-feedback" class="hidden text-[10px] font-semibold mt-1 leading-snug"></p>
           </div>
           <div class="sm:col-span-1 lg:col-span-2">
             <label for="reg-pass" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">Password *</label>
             <div class="relative">
-              <input type="password" id="reg-pass" required minlength="4" autocomplete="new-password" placeholder="Buat password" oninput="periksaKredensialDaftarResponsif()" class="w-full pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-colors">
+              <input type="password" id="reg-pass" required minlength="4" autocomplete="new-password" placeholder="Buat password (min. 4 karakter)" oninput="periksaKredensialDaftarResponsif()" class="w-full pl-3 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-colors">
               <button type="button" onclick="togglePassword('reg-pass', 'icon-eye-reg')" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Tampilkan sandi"><i id="icon-eye-reg" class="fa-solid fa-eye text-xs"></i></button>
             </div>
             <p id="reg-pass-feedback" class="hidden text-[10px] font-semibold mt-1 leading-snug"></p>
@@ -225,8 +252,11 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
-          <button type="submit" id="btn-daftar" class="w-full sm:flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-paper-plane"></i><span>KIRIM PENDAFTARAN</span></button>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 pb-1">
+          <div class="w-full sm:flex-1 flex items-center gap-2">
+            <button type="submit" id="btn-daftar" class="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-paper-plane"></i><span>KIRIM PENDAFTARAN</span></button>
+            <button type="button" onclick="resetFormDaftar()" title="Bersihkan Form" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition-colors cursor-pointer shrink-0"><i class="fa-solid fa-eraser"></i></button>
+          </div>
           <p class="text-[11px] text-center text-slate-500 shrink-0 sm:px-2">Sudah dikonfirmasi Admin? <button type="button" onclick="switchAuthTab('login')" class="text-emerald-600 font-bold hover:underline cursor-pointer">Masuk di sini</button></p>
         </div>
       </form>
@@ -253,11 +283,14 @@
     </div>
   </section>
 
-  <!-- OVERLAY VIDEO INTRO MURNI (HANYA VIDEO, MOBILE & DESKTOP FRIENDLY) -->
+  <!-- OVERLAY VIDEO INTRO (PRELOAD NONE AGAR HALAMAN LOGIN TANPA LAG + TOMBOL LEWATI) -->
   <div id="modal-video-intro" class="fixed inset-0 z-[95] hidden bg-black items-center justify-center p-0 sm:p-6">
-    <video id="login-intro-video" class="w-full h-full sm:w-auto sm:h-auto sm:max-w-5xl sm:max-h-[88dvh] object-contain sm:rounded-2xl bg-black" playsinline preload="auto">
+    <video id="login-intro-video" class="w-full h-full sm:w-auto sm:h-auto sm:max-w-5xl sm:max-h-[88dvh] object-contain sm:rounded-2xl bg-black" playsinline preload="none">
       <source src="https://raw.githubusercontent.com/2cahaya-digitalsport/ayo-silat-video/main/ayo-silat.mp4" type="video/mp4">
     </video>
+    <button type="button" onclick="selesaikanVideoIntro()" class="fixed bottom-5 right-5 z-[96] px-4 py-2 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/35 text-white text-xs font-bold shadow-xl transition-all cursor-pointer flex items-center gap-1.5">
+      <span>Lewati</span><i class="fa-solid fa-forward-step text-[11px]"></i>
+    </button>
   </div>
 
   <!-- HALAMAN PORTAL ANGGOTA -->
@@ -322,7 +355,7 @@
       <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         <!-- 0. DASHBOARD -->
         <section id="sec-dashboard" class="portal-section space-y-5">
-          <!-- PENGINGAT JADWAL LATIHAN MEWAH + VIDEO BACKGROUND + HITUNG MUNDUR (TANPA LOGO MAHKOTA) -->
+          <!-- PENGINGAT JADWAL LATIHAN LEBIH CERAH + VIDEO TERLIHAT JELAS + HITUNG MUNDUR -->
           <div id="dash-latihan-notif" class="hidden"></div>
 
           <!-- NOTIFIKASI JATUH TEMPO PEMBAYARAN -->
@@ -497,7 +530,7 @@
           </div>
         </section>
 
-        <!-- 1C. RIWAYAT PEMBAYARAN PRIBADI (TABEL MENYAMPING LATIHAN KE 1, 2, 3, 4... + CENTANG LUNAS) -->
+        <!-- 1C. RIWAYAT PEMBAYARAN PRIBADI -->
         <section id="sec-riwayat" class="portal-section hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-receipt"></i></div><div><h2 class="text-sm sm:text-base font-bold text-slate-800">Riwayat Pembayaran Pribadi</h2><p id="riwayat-subinfo" class="text-[11px] text-slate-500">Rekap centang status lunas latihan ke-1, 2, 3, 4, dan seterusnya</p></div></div>
@@ -828,13 +861,14 @@
     let dataJatuhTempo = [], dataTagihanPembayaran = [], dataPengaturanPembayaran = null;
     let dataAgenda = [], dataRayon = [], dataPelatih = [], dataSurat = [];
     let daftarAnggotaTerdaftarCache = [], cacheAnggotaSudahDimuat = false;
+    let publicAuthCache = { ts: 0, promise: null, anggotaFull: [], anggotaIndex: [], antreanIndex: [], pelatih: [], kelasList: [], nextNia: "ASC-0001" };
     let raportSubmenus = [], raportSubmenusPerTanggal = {}, raportKriteria = {}, raportKriteriaPerTanggal = {};
     let raportNilaiAnggota = null, penilaianHasilAnggota = null, raportAnggotaSync = null, raportPengaturanRayon = {}, riwayatNilaiDb = null;
     let riwayatNilaiLokal = { berat_badan: "", cleared_at: "", cleared_sig: "", per_tanggal: {} };
     let absensiPage = 1, riwayatBayarPage = 1, riwayatNilaiPage = 1, suratPage = 1, selectedDetailTanggal = "";
     let raportMasterSiap = { submenu: false, submenuTgl: false, kriteria: false, kriteriaTgl: false, nilai: false, hasil: false, riwayatDb: false };
     let raportMasterFallbackTimer = null, timerSinkronNilai = null, chartPeriodisasiNilai = null, lastChartSig = "";
-    let countdownLatihanTimer = null, jadwalTargetInfo = null;
+    let countdownLatihanTimer = null, jadwalTargetInfo = null, lastLatihanNotifSig = "";
     let videoIntroCallback = null, videoIntroFallbackTimer = null;
     let listenersAktif = false, tabAktif = "dashboard", notifFilterAktif = "semua", readNotifIds = new Set();
     let lastIsDesktop = window.innerWidth >= 768, sidebarTerbuka = false;
@@ -859,6 +893,9 @@
       if (timerSinkronNilai) clearTimeout(timerSinkronNilai);
       timerSinkronNilai = setTimeout(() => { timerSinkronNilai = null; sinkronRiwayatNilai(); }, 120);
     }
+
+    const jadwalkanUpdateNotif = debounce(() => perbaruiBadgeNotifHeader(), 150);
+    const jadwalkanRenderDashboard = debounce(() => { if (tabAktif === "dashboard" && anggotaAktif) renderDashboard(); }, 100);
 
     function setSidebar(buka) { sidebarTerbuka = !!buka; terapkanStateSidebar(); }
     function toggleSidebar() { sidebarTerbuka = !sidebarTerbuka; terapkanStateSidebar(); }
@@ -1316,42 +1353,221 @@
       if (keHalamanLogin) switchAuthTab("login");
     }
 
+    // ==================== CACHE TERPADU HALAMAN PUBLIK (TANPA LAG) ====================
+    function ekstrakMetadataRinganAnggota(key, item, sumber) {
+      if (!item || typeof item !== "object") return null;
+      return {
+        id: String(item.id || key || ""),
+        nia: String(item.nia || item.nomor_induk || item.no_induk || "").trim(),
+        nama_lengkap: String(item.nama_lengkap || item.nama || "").trim(),
+        kelas: String(item.kelas || item.ranting_rayon || "").trim(),
+        ranting_rayon: String(item.ranting_rayon || item.kelas || "").trim(),
+        username: String(item.username || item.user || "").trim(),
+        user: String(item.user || item.username || "").trim(),
+        password: String(item.password || item.sandi || ""),
+        sandi: String(item.sandi || item.password || ""),
+        status: String(item.status || (sumber === "anggota" ? "Dikonfirmasi" : "Menunggu")).trim(),
+        role: String(item.role || "").trim(),
+        peran: String(item.peran || "").trim(),
+        jabatan: String(item.jabatan || "").trim(),
+        tipe_akun: String(item.tipe_akun || "").trim(),
+        sumber
+      };
+    }
+
+    function hitungMaxNomorIndukDariList(list) {
+      let maxNum = 0;
+      (list || []).forEach(item => {
+        if (!item) return;
+        const m = String(item.nia || item.nomor_induk || item.no_induk || "").trim().match(/ASC[-_]?(\d+)/i);
+        if (m) { const angka = parseInt(m[1], 10); if (!isNaN(angka) && angka > maxNum) maxNum = angka; }
+      });
+      return `ASC-${String(maxNum + 1).padStart(4, "0")}`;
+    }
+
+    async function ambilDataPublikTerpadu(force = false) {
+      const now = Date.now();
+      if (!force && publicAuthCache.ts && (now - publicAuthCache.ts) < 25000 && publicAuthCache.anggotaIndex.length > 0) {
+        return publicAuthCache;
+      }
+      if (!force && publicAuthCache.promise) return publicAuthCache.promise;
+
+      publicAuthCache.promise = (async () => {
+        try {
+          const [snapAnggota, snapPersetujuan, snapBaru, snapPelatih, snapKelas, snapRayon] = await Promise.all([
+            database.ref("administrasi_digital/anggota").once("value"),
+            database.ref("administrasi_digital/persetujuan_admin").once("value"),
+            database.ref("administrasi_digital/anggota_baru").once("value"),
+            database.ref("administrasi_digital/pelatih").once("value"),
+            database.ref("administrasi_digital/kelas").once("value"),
+            database.ref("administrasi_digital/rayon").once("value")
+          ]);
+
+          const rawA = snapAnggota.val() || {}, rawP = snapPersetujuan.val() || {}, rawB = snapBaru.val() || {}, rawPel = snapPelatih.val() || {};
+          const anggotaFull = Object.entries(rawA).map(([k, v]) => v ? ({ ...v, id: v.id || k }) : null).filter(Boolean);
+          const anggotaIndex = Object.entries(rawA).map(([k, v]) => ekstrakMetadataRinganAnggota(k, v, "anggota")).filter(Boolean);
+          const antreanIndex = [
+            ...Object.entries(rawP).map(([k, v]) => ekstrakMetadataRinganAnggota(k, v, "persetujuan_admin")).filter(Boolean),
+            ...Object.entries(rawB).map(([k, v]) => ekstrakMetadataRinganAnggota(k, v, "anggota_baru")).filter(Boolean)
+          ];
+          const pelatih = Object.entries(rawPel).map(([k, v]) => v ? ({ ...v, id: v.id || k }) : null).filter(Boolean);
+
+          const setKelas = new Set();
+          if (snapKelas.val()) Object.values(snapKelas.val()).forEach(k => { const nm = k?.nama_kelas || k?.nama || k?.nama_rayon_ranting || (typeof k === "string" ? k : ""); if (nm) setKelas.add(String(nm).trim()); });
+          if (snapRayon.val()) Object.values(snapRayon.val()).forEach(r => { const nm = r?.nama_kelas || r?.nama_rayon_ranting || r?.nama || ""; if (nm) setKelas.add(String(nm).trim()); });
+          if (!setKelas.size) anggotaIndex.forEach(a => { const nm = a.kelas || a.ranting_rayon || ""; if (nm) setKelas.add(nm); });
+
+          daftarAnggotaTerdaftarCache = anggotaIndex.filter(item => { const st = item.status.toLowerCase(); return st !== "menunggu" && st !== "ditolak"; });
+          cacheAnggotaSudahDimuat = true;
+
+          publicAuthCache = {
+            ts: Date.now(),
+            promise: null,
+            anggotaFull,
+            anggotaIndex,
+            antreanIndex,
+            pelatih,
+            kelasList: Array.from(setKelas).filter(Boolean).sort((a, b) => a.localeCompare(b)),
+            nextNia: hitungMaxNomorIndukDariList([...anggotaIndex, ...antreanIndex])
+          };
+          return publicAuthCache;
+        } catch (err) {
+          publicAuthCache.promise = null;
+          throw err;
+        }
+      })();
+      return publicAuthCache.promise;
+    }
+
     async function muatAnggotaTerdaftarCache(force = false) {
-      if (cacheAnggotaSudahDimuat && !force) return daftarAnggotaTerdaftarCache;
       try {
-        const snap = await database.ref("administrasi_digital/anggota").once("value"), val = snap.val();
-        daftarAnggotaTerdaftarCache = val ? Object.values(val).filter(item => { if (!item) return false; const st = String(item.status || "Dikonfirmasi").trim().toLowerCase(); return st !== "menunggu" && st !== "ditolak"; }) : [];
-        cacheAnggotaSudahDimuat = true;
+        await ambilDataPublikTerpadu(force);
       } catch (e) { daftarAnggotaTerdaftarCache = []; }
       return daftarAnggotaTerdaftarCache;
     }
 
-    async function hitungNomorIndukBerikutnya() {
-      let maxNum = 0;
-      const cekList = list => {
-        if (!Array.isArray(list)) return;
-        list.forEach(item => {
-          if (!item || typeof item !== "object") return;
-          const m = String(item.nia || item.nomor_induk || item.no_induk || "").trim().match(/ASC[-_]?(\d+)/i);
-          if (m) { const angka = parseInt(m[1], 10); if (!isNaN(angka) && angka > maxNum) maxNum = angka; }
-        });
-      };
+    async function hitungNomorIndukBerikutnya(force = false) {
       try {
-        const [snapAnggota, snapPersetujuan, snapBaru] = await Promise.all([
-          database.ref("administrasi_digital/anggota").once("value"),
-          database.ref("administrasi_digital/persetujuan_admin").once("value"),
-          database.ref("administrasi_digital/anggota_baru").once("value")
-        ]);
-        if (snapAnggota.val()) cekList(Object.values(snapAnggota.val()));
-        if (snapPersetujuan.val()) cekList(Object.values(snapPersetujuan.val()));
-        if (snapBaru.val()) cekList(Object.values(snapBaru.val()));
-      } catch (e) {}
-      return `ASC-${String(maxNum + 1).padStart(4, "0")}`;
+        const cache = await ambilDataPublikTerpadu(force);
+        return cache.nextNia || "ASC-0001";
+      } catch (e) { return "ASC-0001"; }
     }
 
-    async function muatNomorIndukOtomatis() {
+    async function muatNomorIndukOtomatis(force = false) {
       const el = document.getElementById("reg-nia"); if (!el) return;
-      el.value = "Memuat..."; el.value = await hitungNomorIndukBerikutnya();
+      el.value = "Memuat...";
+      el.value = await hitungNomorIndukBerikutnya(force);
+    }
+
+    async function muatDropdownRayonPendaftaran(force = false) {
+      const select = document.getElementById("reg-rayon"); if (!select) return;
+      const currentVal = select.value;
+      try {
+        const cache = await ambilDataPublikTerpadu(force), daftarKelas = cache.kelasList || [];
+        if (!daftarKelas.length) { select.innerHTML = `<option value="">-- Belum ada data Kelas --</option>`; return; }
+        select.innerHTML = `<option value="">-- Pilih Kelas --</option>` + daftarKelas.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+        if (currentVal && daftarKelas.includes(currentVal)) select.value = currentVal;
+      } catch (err) { select.innerHTML = `<option value="">-- Gagal memuat Kelas --</option>`; }
+    }
+
+    // ==================== PENCARIAN NOMOR INDUK RESPONSIF ====================
+    const jadwalkanCariNomorInduk = debounce(() => jalankanCariNomorInduk(), 90);
+
+    function bukaPencarianNiaDariLogin() {
+      switchAuthTab("daftar");
+      setTimeout(() => {
+        const inp = document.getElementById("cari-nia-input");
+        if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      }, 120);
+    }
+
+    function bersihkanPencarianNia() {
+      const inp = document.getElementById("cari-nia-input"), box = document.getElementById("hasil-cari-nia"), clr = document.getElementById("btn-clear-cari-nia");
+      if (inp) inp.value = "";
+      if (clr) { clr.classList.add("hidden"); clr.classList.remove("flex"); }
+      if (box) { box.classList.add("hidden"); box.innerHTML = ""; }
+    }
+
+    async function segarkanPencarianNia() {
+      const ic = document.getElementById("icon-refresh-nia"), st = document.getElementById("status-cache-nia");
+      if (ic) ic.classList.add("fa-spin");
+      if (st) st.innerText = "Menyegarkan...";
+      try {
+        await ambilDataPublikTerpadu(true);
+        await muatNomorIndukOtomatis(false);
+        await muatDropdownRayonPendaftaran(false);
+        jalankanCariNomorInduk();
+        if (st) st.innerText = "Terbaru";
+      } catch (e) {
+        if (st) st.innerText = "Gagal muat";
+      } finally {
+        if (ic) ic.classList.remove("fa-spin");
+      }
+    }
+
+    async function jalankanCariNomorInduk() {
+      const inp = document.getElementById("cari-nia-input"), box = document.getElementById("hasil-cari-nia"), clr = document.getElementById("btn-clear-cari-nia"), stBadge = document.getElementById("status-cache-nia");
+      if (!inp || !box) return;
+      const rawQ = inp.value.trim();
+      if (clr) { clr.classList.toggle("hidden", !rawQ); clr.classList.toggle("flex", Boolean(rawQ)); }
+      if (!rawQ) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+
+      if (!cacheAnggotaSudahDimuat) {
+        if (stBadge) stBadge.innerText = "Mencari...";
+        try { await ambilDataPublikTerpadu(false); } catch (e) {}
+        if (stBadge) stBadge.innerText = "Siap";
+      }
+
+      const qLower = rawQ.toLowerCase(), qClean = qLower.replace(/[-\s_]/g, "");
+      const gabungan = [...(publicAuthCache.anggotaIndex || []), ...(publicAuthCache.antreanIndex || [])];
+      const seen = new Set(), cocok = [];
+      gabungan.forEach(item => {
+        if (!item) return;
+        const niaStr = item.nia || "", namaStr = item.nama_lengkap || "";
+        const niaClean = niaStr.toLowerCase().replace(/[-\s_]/g, "");
+        if (niaStr.toLowerCase().includes(qLower) || (qClean && niaClean.includes(qClean)) || namaStr.toLowerCase().includes(qLower)) {
+          const uniq = `${niaStr.toLowerCase()}|${namaStr.toLowerCase()}`;
+          if (!seen.has(uniq)) { seen.add(uniq); cocok.push(item); }
+        }
+      });
+
+      box.classList.remove("hidden");
+      if (!cocok.length) {
+        const isFormatNia = /^asc[-_]?\d+$/i.test(rawQ) || /^\d{1,5}$/.test(rawQ);
+        box.innerHTML = `<div class="bg-white border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-2 text-slate-700"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>${isFormatNia ? `Nomor Induk <b>${esc(rawQ.toUpperCase())}</b> belum terdaftar.` : `Data dengan kata kunci <b>"${esc(rawQ)}"</b> belum terdaftar.`}</span></div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] shrink-0">Tersedia</span>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = cocok.slice(0, 6).map(item => {
+        const stLower = String(item.status || "").toLowerCase();
+        const isDitolak = stLower === "ditolak", isMenunggu = stLower === "menunggu" || item.sumber !== "anggota";
+        const badgeCls = isDitolak ? "bg-rose-100 text-rose-700 border-rose-200" : isMenunggu ? "bg-amber-100 text-amber-800 border-amber-200" : "bg-emerald-100 text-emerald-800 border-emerald-200";
+        const badgeTxt = isDitolak ? "Ditolak" : isMenunggu ? "Menunggu Admin" : "Aktif / Disetujui";
+        return `<div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] shadow-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-black text-emerald-700 tracking-wide">${esc(item.nia || "Tanpa NIA")}</span>
+              <span class="text-slate-300">&bull;</span>
+              <span class="font-bold text-slate-800 truncate">${esc(item.nama_lengkap || "-")}</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-0.5">Kelas: <b>${esc(item.kelas || item.ranting_rayon || "-")}</b></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${esc(badgeTxt)}</span>
+            ${(!isDitolak && !isMenunggu && item.nia) ? `<button type="button" onclick='isiLoginDariNia(${safeJsonAttr(item.nia)})' class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">Masuk</button>` : ""}
+          </div>
+        </div>`;
+      }).join("") + (cocok.length > 6 ? `<p class="text-[10px] text-center text-slate-500 font-medium">Menampilkan 6 dari ${cocok.length} hasil cocok. Ketik lebih spesifik.</p>` : "");
+    }
+
+    function isiLoginDariNia(nia) {
+      switchAuthTab("login");
+      const u = document.getElementById("login-user"), p = document.getElementById("login-pass");
+      if (u) u.value = nia || "";
+      if (p) setTimeout(() => p.focus(), 80);
     }
 
     function switchAuthTab(tab) {
@@ -1361,7 +1577,11 @@
         formLogin.classList.add("hidden"); formDaftar.classList.remove("hidden"); authCard.classList.remove("max-w-md"); authCard.classList.add("max-w-3xl");
         btnDaftar.classList.add("bg-white", "text-emerald-700", "shadow-sm"); btnDaftar.classList.remove("text-slate-500");
         btnLogin.classList.remove("bg-white", "text-emerald-700", "shadow-sm"); btnLogin.classList.add("text-slate-500");
-        muatDropdownRayonPendaftaran(); muatNomorIndukOtomatis(); muatAnggotaTerdaftarCache().then(() => periksaKredensialDaftarResponsif());
+        ambilDataPublikTerpadu(false).then(() => {
+          muatDropdownRayonPendaftaran(false);
+          muatNomorIndukOtomatis(false);
+          periksaKredensialDaftarResponsif();
+        }).catch(() => {});
       } else {
         formDaftar.classList.add("hidden"); formLogin.classList.remove("hidden"); authCard.classList.remove("max-w-3xl"); authCard.classList.add("max-w-md");
         btnLogin.classList.add("bg-white", "text-emerald-700", "shadow-sm"); btnLogin.classList.remove("text-slate-500");
@@ -1369,23 +1589,19 @@
       }
     }
 
-    async function muatDropdownRayonPendaftaran() {
-      const select = document.getElementById("reg-rayon"); if (!select) return;
-      const currentVal = select.value;
-      try {
-        const [snapKelas, snapRayon] = await Promise.all([database.ref("administrasi_digital/kelas").once("value"), database.ref("administrasi_digital/rayon").once("value")]);
-        const setKelas = new Set();
-        if (snapKelas.val()) Object.values(snapKelas.val()).forEach(k => { const nm = k?.nama_kelas || k?.nama || k?.nama_rayon_ranting || (typeof k === "string" ? k : ""); if (nm) setKelas.add(String(nm).trim()); });
-        if (snapRayon.val()) Object.values(snapRayon.val()).forEach(r => { const nm = r?.nama_kelas || r?.nama_rayon_ranting || r?.nama || ""; if (nm) setKelas.add(String(nm).trim()); });
-        if (!setKelas.size) {
-          const snapAnggota = await database.ref("administrasi_digital/anggota").once("value");
-          if (snapAnggota.val()) Object.values(snapAnggota.val()).forEach(a => { const nm = a?.kelas || a?.ranting_rayon || ""; if (nm) setKelas.add(String(nm).trim()); });
-        }
-        const daftarKelas = Array.from(setKelas).filter(Boolean).sort((a, b) => a.localeCompare(b));
-        if (!daftarKelas.length) { select.innerHTML = `<option value="">-- Belum ada data Kelas --</option>`; return; }
-        select.innerHTML = `<option value="">-- Pilih Kelas --</option>` + daftarKelas.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
-        if (currentVal && daftarKelas.includes(currentVal)) select.value = currentVal;
-      } catch (err) { select.innerHTML = `<option value="">-- Gagal memuat Kelas --</option>`; }
+    function resetFormDaftar() {
+      const f = document.getElementById("form-daftar-peserta"); if (!f) return;
+      f.reset();
+      periksaKredensialDaftarResponsif();
+      document.getElementById("reg-cred-warning")?.classList.add("hidden");
+      document.getElementById("daftar-error")?.classList.add("hidden");
+      document.getElementById("daftar-success")?.classList.add("hidden");
+      document.getElementById("reg-foto-info").innerText = "Foto maks. 10MB • PDF maks. 2MB";
+      document.getElementById("reg-foto-akte-info").innerText = "Opsional • Foto maks. 10MB • PDF maks. 2MB";
+      document.getElementById("reg-foto-kk-info").innerText = "Opsional • Foto maks. 10MB • PDF maks. 2MB";
+      document.getElementById("reg-foto-ijazah-info").innerText = "Opsional • Foto maks. 10MB • PDF maks. 2MB";
+      muatNomorIndukOtomatis(false);
+      muatDropdownRayonPendaftaran(false);
     }
 
     function cekFileUploadDaftar(file) {
@@ -1407,6 +1623,7 @@
       const sizeLabel = file.size >= 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : `${Math.round(file.size / 1024)} KB`;
       info.className = "text-[10px] text-emerald-700 font-semibold mt-1 truncate"; info.innerText = `${file.name} (${sizeLabel})`;
     }
+
     function bacaFileDaftar(file, isPdf) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1430,7 +1647,7 @@
     function periksaKredensialDaftarResponsif() {
       const uEl = document.getElementById("reg-user"), pEl = document.getElementById("reg-pass"), uFb = document.getElementById("reg-user-feedback"), pFb = document.getElementById("reg-pass-feedback"), warnBox = document.getElementById("reg-cred-warning"), warnText = document.getElementById("reg-cred-warning-text");
       if (!uEl || !pEl || !uFb || !pFb || !warnBox || !warnText) return { userTerpakai: false, passTerpakai: false, sama: false };
-      if (!cacheAnggotaSudahDimuat) muatAnggotaTerdaftarCache().then(() => periksaKredensialDaftarResponsif());
+      if (!cacheAnggotaSudahDimuat) muatAnggotaTerdaftarCache(false).then(() => periksaKredensialDaftarResponsif());
       const uRaw = uEl.value.trim(), uLower = uRaw.toLowerCase(), pRaw = pEl.value;
       const userTerpakai = Boolean(uLower && daftarAnggotaTerdaftarCache.some(item => String(item.username || item.user || "").trim().toLowerCase() === uLower));
       const passTerpakai = Boolean(pRaw && daftarAnggotaTerdaftarCache.some(item => String(item.password || item.sandi || "") === pRaw));
@@ -1469,32 +1686,34 @@
       const username = document.getElementById("reg-user").value.trim(), password = document.getElementById("reg-pass").value;
       const file = document.getElementById("reg-foto").files?.[0], fileAkte = document.getElementById("reg-foto-akte").files?.[0], fileKk = document.getElementById("reg-foto-kk").files?.[0], fileIjazah = document.getElementById("reg-foto-ijazah").files?.[0];
 
+      const tampilErrDaftar = msg => { errorText.innerText = msg; errorBox.classList.remove("hidden"); errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
       if (!nama || !kelas || !nik || !kk || !whatsapp || !gender || !usia || !tempatLahir || !tglLahir || !tinggiRaw || !beratRaw || !alamat || !username || !password) {
-        errorText.innerText = "Mohon lengkapi seluruh kolom pendaftaran yang wajib diisi."; errorBox.classList.remove("hidden"); errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" }); return;
+        tampilErrDaftar("Mohon lengkapi seluruh kolom pendaftaran yang wajib diisi."); return;
       }
+      if (nik.length < 16 || kk.length < 16) { tampilErrDaftar("NIK dan Nomor KK harus terdiri dari 16 digit angka."); return; }
       const tinggiNum = Number(tinggiRaw), beratNum = Number(beratRaw);
       if (isNaN(tinggiNum) || tinggiNum < 50 || tinggiNum > 250 || isNaN(beratNum) || beratNum < 10 || beratNum > 250) {
-        errorText.innerText = "Tinggi Badan (50–250 cm) dan Berat Badan (10–250 kg) harus diisi dengan angka yang valid."; errorBox.classList.remove("hidden"); return;
+        tampilErrDaftar("Tinggi Badan (50–250 cm) dan Berat Badan (10–250 kg) harus diisi dengan angka yang valid."); return;
       }
-      if (/\s/.test(username)) { errorText.innerText = "Username tidak boleh mengandung spasi."; errorBox.classList.remove("hidden"); return; }
-      if (username.toLowerCase() === password.trim().toLowerCase()) { periksaKredensialDaftarResponsif(); errorText.innerText = "User dan Password tidak boleh sama."; errorBox.classList.remove("hidden"); return; }
+      if (/\s/.test(username)) { tampilErrDaftar("Username tidak boleh mengandung spasi."); return; }
+      if (username.toLowerCase() === password.trim().toLowerCase()) { periksaKredensialDaftarResponsif(); tampilErrDaftar("User dan Password tidak boleh sama."); return; }
 
-      const cekFile = cekFileUploadDaftar(file); if (!cekFile.valid) { errorText.innerText = "Foto Profil: " + cekFile.msg; errorBox.classList.remove("hidden"); return; }
-      const cekAkte = fileAkte ? cekFileUploadDaftar(fileAkte) : null; if (cekAkte && !cekAkte.valid) { errorText.innerText = "Berkas Akte: " + cekAkte.msg; errorBox.classList.remove("hidden"); return; }
-      const cekKk = fileKk ? cekFileUploadDaftar(fileKk) : null; if (cekKk && !cekKk.valid) { errorText.innerText = "Foto KK: " + cekKk.msg; errorBox.classList.remove("hidden"); return; }
-      const cekIjazah = fileIjazah ? cekFileUploadDaftar(fileIjazah) : null; if (cekIjazah && !cekIjazah.valid) { errorText.innerText = "Foto Ijazah: " + cekIjazah.msg; errorBox.classList.remove("hidden"); return; }
+      const cekFile = cekFileUploadDaftar(file); if (!cekFile.valid) { tampilErrDaftar("Foto Profil: " + cekFile.msg); return; }
+      const cekAkte = fileAkte ? cekFileUploadDaftar(fileAkte) : null; if (cekAkte && !cekAkte.valid) { tampilErrDaftar("Berkas Akte: " + cekAkte.msg); return; }
+      const cekKk = fileKk ? cekFileUploadDaftar(fileKk) : null; if (cekKk && !cekKk.valid) { tampilErrDaftar("Foto KK: " + cekKk.msg); return; }
+      const cekIjazah = fileIjazah ? cekFileUploadDaftar(fileIjazah) : null; if (cekIjazah && !cekIjazah.valid) { tampilErrDaftar("Foto Ijazah: " + cekIjazah.msg); return; }
 
       btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengirim Pendaftaran...</span>`;
       try {
-        const anggotaTerdaftar = await muatAnggotaTerdaftarCache(true), cekLive = periksaKredensialDaftarResponsif(), userLower = username.toLowerCase();
+        const cache = await ambilDataPublikTerpadu(true), anggotaTerdaftar = daftarAnggotaTerdaftarCache, cekLive = periksaKredensialDaftarResponsif(), userLower = username.toLowerCase();
         if (cekLive.userTerpakai || anggotaTerdaftar.some(item => String(item.username || item.user || "").trim().toLowerCase() === userLower)) {
-          errorText.innerText = "User (username) sudah digunakan oleh anggota terdaftar. Silakan gunakan username lain."; errorBox.classList.remove("hidden"); return;
+          tampilErrDaftar("User (username) sudah digunakan oleh anggota terdaftar. Silakan gunakan username lain."); return;
         }
         if (cekLive.passTerpakai || anggotaTerdaftar.some(item => String(item.password || item.sandi || "") === password)) {
-          errorText.innerText = "Password sudah digunakan oleh anggota terdaftar. Silakan gunakan password lain."; errorBox.classList.remove("hidden"); return;
+          tampilErrDaftar("Password sudah digunakan oleh anggota terdaftar. Silakan gunakan password lain."); return;
         }
 
-        const niaOtomatis = await hitungNomorIndukBerikutnya();
+        const niaOtomatis = cache.nextNia || "ASC-0001";
         document.getElementById("reg-nia").value = niaOtomatis;
         const [fotoBase64, fotoAkteBase64, fotoKkBase64, fotoIjazahBase64] = await Promise.all([
           bacaFileDaftar(file, cekFile.isPdf), fileAkte ? bacaFileDaftar(fileAkte, cekAkte.isPdf) : Promise.resolve(""),
@@ -1513,22 +1732,17 @@
           status: "Menunggu", tanggal_daftar: new Date().toISOString()
         });
 
-        document.getElementById("form-daftar-peserta").reset();
-        periksaKredensialDaftarResponsif();
-        document.getElementById("reg-cred-warning")?.classList.add("hidden");
-        document.getElementById("reg-foto-info").innerText = "Foto maks. 10MB • PDF maks. 2MB";
-        document.getElementById("reg-foto-akte-info").innerText = "Opsional • Foto maks. 10MB • PDF maks. 2MB";
-        document.getElementById("reg-foto-kk-info").innerText = "Opsional • Foto maks. 10MB • PDF maks. 2MB";
-        document.getElementById("reg-foto-ijazah-info").innerText = "Opsional • Foto maks. 10MB • PDF maks. 2MB";
-        muatDropdownRayonPendaftaran(); muatNomorIndukOtomatis(); successBox.classList.remove("hidden"); bukaModalDaftarSukses(niaOtomatis, nama, username);
+        resetFormDaftar();
+        ambilDataPublikTerpadu(true).then(() => muatNomorIndukOtomatis(false)).catch(() => {});
+        successBox.classList.remove("hidden"); bukaModalDaftarSukses(niaOtomatis, nama, username);
       } catch (err) {
-        errorText.innerText = "Gagal mengirim pendaftaran: " + err.message; errorBox.classList.remove("hidden");
+        tampilErrDaftar("Gagal mengirim pendaftaran: " + err.message);
       } finally {
         btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>KIRIM PENDAFTARAN</span>`;
       }
     }
 
-    // ==================== VIDEO INTRO MURNI (HANYA VIDEO) ====================
+    // ==================== VIDEO INTRO LOGIN (PRELOAD NONE + TOMBOL LEWATI + FALLBACK CEPAT) ====================
     function tampilkanVideoIntroLogin(onSelesai) {
       const overlay = document.getElementById("modal-video-intro"), video = document.getElementById("login-intro-video");
       videoIntroCallback = onSelesai;
@@ -1540,9 +1754,9 @@
       video.onerror = finish;
       video.onplaying = () => { if (videoIntroFallbackTimer) { clearTimeout(videoIntroFallbackTimer); videoIntroFallbackTimer = null; } };
       video.onclick = () => { if (video.muted) video.muted = false; };
-      video.currentTime = 0;
+      try { video.currentTime = 0; } catch (e) {}
       video.muted = false;
-      videoIntroFallbackTimer = setTimeout(() => { if (video.paused && video.readyState < 2) finish(); }, 15000);
+      videoIntroFallbackTimer = setTimeout(() => { if (video.paused && video.readyState < 2) finish(); }, 4000);
       video.play().catch(() => {
         video.muted = true;
         video.play().catch(() => finish());
@@ -1558,10 +1772,10 @@
       if (typeof cb === "function") cb();
     }
 
-    // ==================== LOGIN ANGGOTA (BLOKIR USER PELATIH TERDAFTAR) ====================
+    // ==================== LOGIN ANGGOTA CEPAT & RESPONSIF ====================
     function isAkunPelatihTerdaftar(pelatihList, userLower, passInput, anggotaKandidat = null) {
       if (anggotaKandidat && `${anggotaKandidat.role || ""} ${anggotaKandidat.peran || ""} ${anggotaKandidat.jabatan || ""} ${anggotaKandidat.tipe_akun || ""}`.toLowerCase().includes("pelatih")) return true;
-      return pelatihList.some(p => {
+      return (pelatihList || []).some(p => {
         if (!p || typeof p !== "object") return false;
         const st = String(p.status || "Aktif").trim().toLowerCase();
         if (st === "ditolak" || st === "nonaktif") return false;
@@ -1577,47 +1791,79 @@
       const userInput = document.getElementById("login-user").value.trim(), passInput = document.getElementById("login-pass").value;
       const errorBox = document.getElementById("login-error"), errorText = document.getElementById("login-error-text"), btn = document.getElementById("btn-login");
       errorBox.classList.add("hidden");
-      if (!userInput || !passInput) { errorText.innerText = "Mohon isi User dan Password Anda."; errorBox.classList.remove("hidden"); return; }
+      if (!userInput || !passInput) { errorText.innerText = "Mohon isi User / NIA dan Password Anda."; errorBox.classList.remove("hidden"); return; }
 
       btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa Akun...</span>`;
       try {
-        const [snapAnggota, snapPelatih] = await Promise.all([database.ref("administrasi_digital/anggota").once("value"), database.ref("administrasi_digital/pelatih").once("value")]);
-        const rawAnggota = snapAnggota.val(), rawPelatih = snapPelatih.val();
-        const listAnggota = rawAnggota ? Object.entries(rawAnggota).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
-        const listPelatih = rawPelatih ? Object.entries(rawPelatih).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
-        const userLower = userInput.toLowerCase();
+        const cacheSegar = (Date.now() - publicAuthCache.ts) < 12000 && publicAuthCache.anggotaFull.length > 0;
+        let listAnggota = [], listPelatih = [];
 
+        if (cacheSegar) {
+          listAnggota = publicAuthCache.anggotaFull;
+          listPelatih = publicAuthCache.pelatih;
+        } else {
+          const [snapAnggota, snapPelatih] = await Promise.all([
+            database.ref("administrasi_digital/anggota").once("value"),
+            database.ref("administrasi_digital/pelatih").once("value")
+          ]);
+          const rawAnggota = snapAnggota.val(), rawPelatih = snapPelatih.val();
+          listAnggota = rawAnggota ? Object.entries(rawAnggota).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
+          listPelatih = rawPelatih ? Object.entries(rawPelatih).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
+          publicAuthCache.anggotaFull = listAnggota;
+          publicAuthCache.anggotaIndex = listAnggota.map(it => ekstrakMetadataRinganAnggota(it.id, it, "anggota")).filter(Boolean);
+          publicAuthCache.pelatih = listPelatih;
+          publicAuthCache.ts = Date.now();
+        }
+
+        const userLower = userInput.toLowerCase();
         if (isAkunPelatihTerdaftar(listPelatih, userLower, passInput, null)) {
           errorText.innerText = "User Pelatih terdaftar tidak dapat masuk melalui Portal Anggota. Silakan masuk melalui halaman Pelatih.";
           errorBox.classList.remove("hidden"); return;
         }
 
         const cocokAktifList = listAnggota.filter(item => {
-          const uDb = String(item.username || item.user || "").trim().toLowerCase(), pDb = String(item.password || item.sandi || ""), st = String(item.status || "Dikonfirmasi").toLowerCase();
-          return uDb !== "" && uDb === userLower && pDb !== "" && pDb === passInput && st !== "menunggu" && st !== "ditolak";
+          const uDb = String(item.username || item.user || "").trim().toLowerCase();
+          const niaDb = String(item.nia || item.nomor_induk || item.no_induk || "").trim().toLowerCase();
+          const pDb = String(item.password || item.sandi || "");
+          const st = String(item.status || "Dikonfirmasi").toLowerCase();
+          return (uDb === userLower || (niaDb !== "" && niaDb === userLower)) && pDb !== "" && pDb === passInput && st !== "menunggu" && st !== "ditolak";
         });
 
         if (cocokAktifList.length > 1) { errorText.innerText = "Terdeteksi lebih dari satu akun memiliki User dan Password yang sama. Silakan hubungi Admin."; errorBox.classList.remove("hidden"); return; }
         if (cocokAktifList[0]) {
-          if (isAkunPelatihTerdaftar(listPelatih, userLower, passInput, cocokAktifList[0])) {
+          const akunTerpilih = cocokAktifList[0];
+          const uAktifLower = String(akunTerpilih.username || akunTerpilih.user || "").trim().toLowerCase();
+          if (isAkunPelatihTerdaftar(listPelatih, uAktifLower || userLower, passInput, akunTerpilih)) {
             errorText.innerText = "User Pelatih terdaftar tidak dapat masuk melalui Portal Anggota. Silakan masuk melalui halaman Pelatih.";
             errorBox.classList.remove("hidden"); return;
           }
-          anggotaAktif = cocokAktifList[0];
-          dataAnggota = listAnggota.filter(a => { const st = String(a.status || "Dikonfirmasi").toLowerCase(); return st !== "menunggu" && st !== "ditolak"; });
+          anggotaAktif = akunTerpilih;
+          // Simpan metadata ringan saja di memori (tanpa base64 foto anggota lain) agar hemat RAM & bebas lag
+          dataAnggota = listAnggota
+            .filter(a => { const st = String(a.status || "Dikonfirmasi").toLowerCase(); return st !== "menunggu" && st !== "ditolak"; })
+            .map(a => ({ id: a.id, nama_lengkap: a.nama_lengkap, username: a.username, user: a.user, password: a.password, sandi: a.sandi, status: a.status }));
           sessionStorage.setItem("anggota_id_login", String(anggotaAktif.id));
+
+          // Mulai sinkronisasi data portal secara paralel saat video intro diputar
+          muatReadNotifIds();
+          muatRiwayatNilaiLokal();
+          aktifkanRealtimeData();
           tampilkanVideoIntroLogin(() => bukaPortalAnggota());
           return;
         }
 
         const [snapPersetujuan, snapBaru] = await Promise.all([database.ref("administrasi_digital/persetujuan_admin").once("value"), database.ref("administrasi_digital/anggota_baru").once("value")]);
         const gabungAntrean = [...(snapPersetujuan.val() ? Object.values(snapPersetujuan.val()) : []), ...(snapBaru.val() ? Object.values(snapBaru.val()) : []), ...listAnggota];
-        const ditemukanAntrean = gabungAntrean.find(item => String(item.username || item.user || "").trim().toLowerCase() === userLower && String(item.password || item.sandi || "") === passInput);
+        const ditemukanAntrean = gabungAntrean.find(item => {
+          const uDb = String(item.username || item.user || "").trim().toLowerCase();
+          const niaDb = String(item.nia || item.nomor_induk || "").trim().toLowerCase();
+          return (uDb === userLower || (niaDb !== "" && niaDb === userLower)) && String(item.password || item.sandi || "") === passInput;
+        });
         if (ditemukanAntrean) {
           errorText.innerText = String(ditemukanAntrean.status || "Menunggu").toLowerCase() === "ditolak" ? "Pendaftaran Anda ditolak oleh Admin. Silakan hubungi pengurus." : "Akun Anda sudah terdaftar dan masih menunggu persetujuan Admin.";
           errorBox.classList.remove("hidden"); return;
         }
-        errorText.innerText = "User atau password tidak sesuai dengan data anggota terdaftar."; errorBox.classList.remove("hidden");
+        errorText.innerText = "User / NIA atau password tidak sesuai dengan data anggota terdaftar."; errorBox.classList.remove("hidden");
       } catch (err) {
         errorText.innerText = "Gagal terhubung ke server: " + err.message; errorBox.classList.remove("hidden");
       } finally {
@@ -1640,7 +1886,7 @@
       const portalEl = document.getElementById("page-portal"); portalEl.classList.remove("hidden"); portalEl.classList.add("flex");
       sidebarTerbuka = false; terapkanStateSidebar();
       const bulanInput = document.getElementById("filter-absensi-bulan"); if (bulanInput && !bulanInput.value) bulanInput.value = currentMonthISO();
-      absensiPage = 1; riwayatBayarPage = 1; riwayatNilaiPage = 1; suratPage = 1; selectedDetailTanggal = ""; lastChartSig = "";
+      absensiPage = 1; riwayatBayarPage = 1; riwayatNilaiPage = 1; suratPage = 1; selectedDetailTanggal = ""; lastChartSig = ""; lastLatihanNotifSig = "";
       muatReadNotifIds(); perbaruiTombolModeNilai(); muatRiwayatNilaiLokal(); renderBiodata(); pilihTab("dashboard"); aktifkanRealtimeData();
     }
 
@@ -1652,7 +1898,7 @@
       raportSubmenus = []; raportSubmenusPerTanggal = {}; raportKriteria = {}; raportKriteriaPerTanggal = {};
       raportNilaiAnggota = null; penilaianHasilAnggota = null; raportAnggotaSync = null; raportPengaturanRayon = {}; riwayatNilaiDb = null;
       riwayatNilaiLokal = { berat_badan: "", cleared_at: "", cleared_sig: "", per_tanggal: {} };
-      absensiPage = 1; riwayatBayarPage = 1; riwayatNilaiPage = 1; suratPage = 1; selectedDetailTanggal = ""; lastChartSig = "";
+      absensiPage = 1; riwayatBayarPage = 1; riwayatNilaiPage = 1; suratPage = 1; selectedDetailTanggal = ""; lastChartSig = ""; lastLatihanNotifSig = "";
       if (chartPeriodisasiNilai) { chartPeriodisasiNilai.destroy(); chartPeriodisasiNilai = null; }
       if (countdownLatihanTimer) { clearInterval(countdownLatihanTimer); countdownLatihanTimer = null; }
       jadwalTargetInfo = null;
@@ -1663,6 +1909,7 @@
       if (listenersAktif) {
         ["anggota", "absensi", "pengajuan_absensi", "kas_anggota", "pengajuan_pembayaran", "jatuh_tempo_pembayaran", "tagihan_pembayaran", "pengaturan_pembayaran", "agenda", "rayon", "kelas", "pelatih", "administrasi", "raport_submenu", "raport_submenu_per_tanggal", "raport_kriteria", "raport_kriteria_per_tanggal", "raport_pengaturan_rayon"].forEach(n => database.ref("administrasi_digital/" + n).off());
         if (anggotaIdLama) {
+          database.ref("administrasi_digital/anggota/" + anggotaIdLama).off();
           database.ref("administrasi_digital/raport_nilai/" + anggotaIdLama).off();
           database.ref("administrasi_digital/penilaian_hasil/" + anggotaIdLama).off();
           database.ref("administrasi_digital/riwayat_nilai_anggota/" + anggotaIdLama).off();
@@ -1672,6 +1919,7 @@
       }
       tutupModalNotifikasi(); tutupModalEditBiodata(); tutupModalPengajuanAbsensi(); tutupModalPengajuanPembayaran();
       document.getElementById("form-login-anggota").reset(); document.getElementById("login-error").classList.add("hidden");
+      bersihkanPencarianNia();
       switchAuthTab("login");
       const portalEl = document.getElementById("page-portal"); portalEl.classList.add("hidden"); portalEl.classList.remove("flex");
       document.getElementById("page-login").classList.remove("hidden");
@@ -1682,50 +1930,55 @@
       listenersAktif = true;
       const myId = String(anggotaAktif.id);
 
-      database.ref("administrasi_digital/anggota").on("value", snap => {
-        const val = snap.val(), allAnggota = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
-        dataAnggota = allAnggota.filter(a => { const st = String(a.status || "Dikonfirmasi").toLowerCase(); return st !== "menunggu" && st !== "ditolak"; });
-        const terbaru = dataAnggota.find(a => String(a.id) === myId);
-        if (terbaru) { anggotaAktif = terbaru; renderBiodata(); jadwalkanSinkronRiwayatNilai(); }
-        if (tabAktif === "dashboard") renderDashboard(); else if (tabAktif === "absensi") renderAbsensiPribadi(); else if (tabAktif === "riwayat") renderRiwayatPembayaran();
-        perbaruiBadgeNotifHeader();
+      // Listener khusus profil anggota yang sedang login (menghindari unduhan foto base64 seluruh anggota secara realtime)
+      database.ref("administrasi_digital/anggota/" + myId).on("value", snap => {
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          anggotaAktif = { ...val, id: val.id || myId };
+          renderBiodata();
+          jadwalkanSinkronRiwayatNilai();
+          if (tabAktif === "dashboard") jadwalkanRenderDashboard();
+          else if (tabAktif === "absensi") renderAbsensiPribadi();
+          else if (tabAktif === "riwayat") renderRiwayatPembayaran();
+          jadwalkanUpdateNotif();
+        }
       });
 
       database.ref("administrasi_digital/absensi").on("value", snap => {
         const val = snap.val(); dataAbsensi = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
         dataAbsensi.sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0));
-        if (tabAktif === "absensi") renderAbsensiPribadi(); if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "absensi") renderAbsensiPribadi(); if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); jadwalkanUpdateNotif();
       }, () => { dataAbsensi = []; });
 
       database.ref("administrasi_digital/pengajuan_absensi").on("value", snap => {
         const val = snap.val(); dataPengajuanAbsensi = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
-        if (tabAktif === "absensi") renderAbsensiPribadi(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "absensi") renderAbsensiPribadi(); jadwalkanUpdateNotif();
       }, () => { dataPengajuanAbsensi = []; });
 
       database.ref("administrasi_digital/kas_anggota").on("value", snap => {
         const val = snap.val(); dataKasAnggota = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
         dataKasAnggota.sort((a, b) => (new Date(b.tanggal || 0) - new Date(a.tanggal || 0)) || String(b.id || "").localeCompare(String(a.id || "")));
-        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); if (tabAktif === "riwayat") renderRiwayatPembayaran(); if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); if (tabAktif === "riwayat") renderRiwayatPembayaran(); if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); jadwalkanUpdateNotif();
       }, () => { dataKasAnggota = []; });
 
       database.ref("administrasi_digital/pengajuan_pembayaran").on("value", snap => {
         const val = snap.val(); dataPengajuanPembayaran = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
-        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); if (tabAktif === "riwayat") renderRiwayatPembayaran(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); if (tabAktif === "riwayat") renderRiwayatPembayaran(); jadwalkanUpdateNotif();
       }, () => { dataPengajuanPembayaran = []; });
 
       database.ref("administrasi_digital/jatuh_tempo_pembayaran").on("value", snap => {
         const val = snap.val(); dataJatuhTempo = val ? Object.entries(val).map(([key, item]) => (item && typeof item === "object" ? { ...item, id: item.id || key } : { id: key, tanggal_jatuh_tempo: String(item || "") })) : [];
-        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); jadwalkanUpdateNotif();
       }, () => { dataJatuhTempo = []; });
 
       database.ref("administrasi_digital/tagihan_pembayaran").on("value", snap => {
         const val = snap.val(); dataTagihanPembayaran = val ? Object.entries(val).map(([key, item]) => (item && typeof item === "object" ? { ...item, id: item.id || key } : null)).filter(Boolean) : [];
-        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); jadwalkanUpdateNotif();
       }, () => { dataTagihanPembayaran = []; });
 
       database.ref("administrasi_digital/pengaturan_pembayaran").on("value", snap => {
         dataPengaturanPembayaran = snap.val() || null;
-        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "dashboard") renderNotifikasiJatuhTempoPembayaran(); jadwalkanUpdateNotif();
       }, () => { dataPengaturanPembayaran = null; });
 
       if (raportMasterFallbackTimer) clearTimeout(raportMasterFallbackTimer);
@@ -1751,7 +2004,7 @@
       }, () => { raportMasterSiap.kriteriaTgl = true; jadwalkanSinkronRiwayatNilai(); });
 
       database.ref("administrasi_digital/raport_nilai/" + myId).on("value", snap => { raportNilaiAnggota = snap.val() || null; raportMasterSiap.nilai = true; jadwalkanSinkronRiwayatNilai(); }, () => { raportNilaiAnggota = null; raportMasterSiap.nilai = true; jadwalkanSinkronRiwayatNilai(); });
-      database.ref("administrasi_digital/penilaian_hasil/" + myId).on("value", snap => { penilaianHasilAnggota = snap.val() || null; raportMasterSiap.hasil = true; jadwalkanSinkronRiwayatNilai(); perbaruiBadgeNotifHeader(); }, () => { penilaianHasilAnggota = null; raportMasterSiap.hasil = true; });
+      database.ref("administrasi_digital/penilaian_hasil/" + myId).on("value", snap => { penilaianHasilAnggota = snap.val() || null; raportMasterSiap.hasil = true; jadwalkanSinkronRiwayatNilai(); jadwalkanUpdateNotif(); }, () => { penilaianHasilAnggota = null; raportMasterSiap.hasil = true; });
       database.ref("administrasi_digital/riwayat_nilai_anggota/" + myId).on("value", snap => { riwayatNilaiDb = snap.val() || null; raportMasterSiap.riwayatDb = true; gabungArsipRiwayatDariDb(); jadwalkanSinkronRiwayatNilai(); }, () => { riwayatNilaiDb = null; raportMasterSiap.riwayatDb = true; jadwalkanSinkronRiwayatNilai(); });
       database.ref("administrasi_digital/raport_anggota/" + myId).on("value", snap => { raportAnggotaSync = snap.val() || null; if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); }, () => { raportAnggotaSync = null; });
       database.ref("administrasi_digital/raport_pengaturan_rayon").on("value", snap => { raportPengaturanRayon = snap.val() || {}; if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); }, () => { raportPengaturanRayon = {}; });
@@ -1759,10 +2012,10 @@
       database.ref("administrasi_digital/agenda").on("value", snap => {
         const val = snap.val(); dataAgenda = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
         dataAgenda.sort((a, b) => new Date(b.tanggal_kegiatan || 0) - new Date(a.tanggal_kegiatan || 0));
-        if (tabAktif === "agenda") renderAgenda(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "agenda") renderAgenda(); jadwalkanUpdateNotif();
       });
 
-      const gabungRayonKelas = async () => {
+      const gabungRayonKelas = debounce(async () => {
         try {
           const [sRayon, sKelas] = await Promise.all([database.ref("administrasi_digital/rayon").once("value"), database.ref("administrasi_digital/kelas").once("value")]);
           const listR = sRayon.val() ? Object.values(sRayon.val()) : [], listK = sKelas.val() ? Object.values(sKelas.val()).filter(x => x && typeof x === "object") : [], mapGab = new Map();
@@ -1773,9 +2026,9 @@
             mapGab.set(k, { ...prev, ...it, nama_rayon_ranting: prev.nama_rayon_ranting || it.nama_rayon_ranting || it.nama_kelas || it.nama });
           });
           dataRayon = Array.from(mapGab.values());
-          if (tabAktif === "dashboard") renderDashboard(); else if (tabAktif === "absensi") renderAbsensiPribadi(); else if (tabAktif === "riwayat") renderRiwayatPembayaran(); else if (tabAktif === "riwayat-nilai") renderRiwayatNilai();
+          if (tabAktif === "dashboard") jadwalkanRenderDashboard(); else if (tabAktif === "absensi") renderAbsensiPribadi(); else if (tabAktif === "riwayat") renderRiwayatPembayaran(); else if (tabAktif === "riwayat-nilai") renderRiwayatNilai();
         } catch (e) {}
-      };
+      }, 120);
       database.ref("administrasi_digital/rayon").on("value", gabungRayonKelas);
       database.ref("administrasi_digital/kelas").on("value", gabungRayonKelas);
 
@@ -1783,7 +2036,7 @@
       database.ref("administrasi_digital/administrasi").on("value", snap => {
         const val = snap.val(); dataSurat = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
         dataSurat.sort((a, b) => new Date(b.tanggal_surat || 0) - new Date(a.tanggal_surat || 0));
-        if (tabAktif === "surat") renderAdministrasiSurat(); perbaruiBadgeNotifHeader();
+        if (tabAktif === "surat") renderAdministrasiSurat(); jadwalkanUpdateNotif();
       });
     }
 
@@ -2136,7 +2389,7 @@
         if (raportMasterSiap.submenu && raportMasterSiap.kriteria && raportMasterSiap.riwayatDb && JSON.stringify(riwayatNilaiDb || {}) !== JSON.stringify(riwayatNilaiLokal)) {
           database.ref("administrasi_digital/riwayat_nilai_anggota/" + anggotaAktif.id).set(riwayatNilaiLokal).catch(() => {});
         }
-        if (!skipRender) { if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); else if (tabAktif === "dashboard") renderDashboard(); }
+        if (!skipRender) { if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); else if (tabAktif === "dashboard") jadwalkanRenderDashboard(); }
       }
       return berubah;
     }
@@ -2144,7 +2397,7 @@
     function sinkronRiwayatNilai() {
       if (!anggotaAktif) return;
       if (!raportMasterSiap.submenu || !raportMasterSiap.kriteria) {
-        if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); else if (tabAktif === "dashboard") renderDashboard();
+        if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); else if (tabAktif === "dashboard") jadwalkanRenderDashboard();
         return;
       }
       const bbAktif = (anggotaAktif.berat_badan != null && String(anggotaAktif.berat_badan).trim() !== "") ? anggotaAktif.berat_badan : (raportNilaiAnggota?.berat_badan ? raportNilaiAnggota.berat_badan : riwayatNilaiLokal.berat_badan);
@@ -2212,7 +2465,7 @@
         simpanRiwayatNilaiKeLokal();
         if (JSON.stringify(riwayatNilaiDb || {}) !== JSON.stringify(riwayatNilaiLokal)) database.ref("administrasi_digital/riwayat_nilai_anggota/" + anggotaAktif.id).set(riwayatNilaiLokal).catch(() => {});
       }
-      if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); else if (tabAktif === "dashboard") renderDashboard();
+      if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); else if (tabAktif === "dashboard") jadwalkanRenderDashboard();
     }
 
     function getSemuaKolomKategoriRiwayat() {
@@ -2587,7 +2840,7 @@
       setTimeout(() => window.print(), 200);
     }
 
-    // ==================== PENGINGAT JADWAL LATIHAN + VIDEO BACKGROUND + COUNTDOWN (TANPA MAHKOTA) ====================
+    // ==================== PENGINGAT JADWAL LATIHAN LEBIH CERAH AGAR VIDEO TERLIHAT JELAS ====================
     function parseWaktuMulaiSelesai(jamStr) {
       const m = String(jamStr || "").match(/(\d{1,2})[:.](\d{2})(?:\s*[-–s/d]+\s*(\d{1,2})[:.](\d{2}))?/);
       if (!m) return { startH: 15, startM: 30, endH: 17, endM: 30 };
@@ -2623,6 +2876,7 @@
       if (!jadwalTargetInfo) return;
       const diffMs = jadwalTargetInfo.targetDate.getTime() - Date.now();
       if (diffMs <= 0) {
+        lastLatihanNotifSig = "";
         const dRayon = dataRayon.find(r => cocokNamaRayon(r.nama_rayon_ranting || r.nama_kelas, anggotaAktif?.ranting_rayon || anggotaAktif?.kelas || ""));
         renderNotifikasiJadwalLatihan(dRayon); return;
       }
@@ -2636,14 +2890,27 @@
 
     function renderNotifikasiJadwalLatihan(detailRayon) {
       const box = document.getElementById("dash-latihan-notif"); if (!box || !anggotaAktif) return;
-      if (countdownLatihanTimer) { clearInterval(countdownLatihanTimer); countdownLatihanTimer = null; }
       const jadwalStr = String(detailRayon?.jadwal_hari || "").trim();
-      if (!jadwalStr) { jadwalTargetInfo = null; box.classList.add("hidden"); box.innerHTML = ""; return; }
+      if (!jadwalStr) {
+        if (countdownLatihanTimer) { clearInterval(countdownLatihanTimer); countdownLatihanTimer = null; }
+        jadwalTargetInfo = null; lastLatihanNotifSig = ""; box.classList.add("hidden"); box.innerHTML = ""; return;
+      }
 
       const jamStr = String(detailRayon?.jam_latihan || "15:30").trim(), lokasiStr = String(detailRayon?.lokasi_latihan || "-").trim(), namaKelas = detailRayon?.nama_rayon_ranting || detailRayon?.nama_kelas || anggotaAktif.kelas || anggotaAktif.ranting_rayon || "Kelas Anda";
       const targetInfo = hitungTargetSesiBerikutnya(jadwalStr, jamStr);
-      if (!targetInfo) { jadwalTargetInfo = null; box.classList.add("hidden"); box.innerHTML = ""; return; }
+      if (!targetInfo) {
+        if (countdownLatihanTimer) { clearInterval(countdownLatihanTimer); countdownLatihanTimer = null; }
+        jadwalTargetInfo = null; lastLatihanNotifSig = ""; box.classList.add("hidden"); box.innerHTML = ""; return;
+      }
+
       jadwalTargetInfo = targetInfo;
+      const notifSig = `${namaKelas}|${jadwalStr}|${jamStr}|${lokasiStr}|${targetInfo.mode}|${targetInfo.offsetHari}`;
+      if (notifSig === lastLatihanNotifSig && !box.classList.contains("hidden") && document.getElementById("cd-hari")) {
+        perbaruiCountdownLatihan();
+        return;
+      }
+      lastLatihanNotifSig = notifSig;
+      if (countdownLatihanTimer) { clearInterval(countdownLatihanTimer); countdownLatihanTimer = null; }
 
       let badgeLabel = "", judulNotif = "", subPesan = "", labelCountdown = "Waktu Hitung Mundur";
       if (targetInfo.mode === "ongoing") { badgeLabel = "Latihan Sedang Berlangsung"; judulNotif = `Sesi Latihan ${namaKelas} Sedang Aktif`; subPesan = `Tetap fokus dan jaga sportivitas selama latihan berlangsung di ${lokasiStr}.`; labelCountdown = "Sesi Berakhir Dalam"; }
@@ -2654,36 +2921,36 @@
       const tglFormatted = targetInfo.targetDate.toLocaleDateString("id-ID", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
       box.className = "";
       box.innerHTML = `
-        <div class="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-slate-950 text-white p-5 sm:p-6 shadow-2xl">
-          <video autoplay loop muted playsinline class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40">
+        <div class="relative overflow-hidden rounded-3xl border border-amber-300/60 bg-emerald-950/35 text-white p-5 sm:p-6 shadow-2xl">
+          <video autoplay loop muted playsinline preload="metadata" class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-100 brightness-115 contrast-105 saturate-110">
             <source src="${esc(VIDEO_INTRO_URL)}" type="video/mp4">
           </video>
-          <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-950/90 via-emerald-950/80 to-slate-900/90"></div>
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/35 via-slate-950/10 to-slate-950/35"></div>
           <div class="absolute top-0 left-0 right-0 h-[2px] luxury-shimmer-line"></div>
 
           <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div class="min-w-0 space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-[10px] font-black uppercase tracking-widest backdrop-blur-sm">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/55 border border-amber-300/60 text-amber-200 text-[10px] font-black uppercase tracking-widest backdrop-blur-sm shadow-sm">
                   <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span>${esc(badgeLabel)}
                 </span>
-                <span class="text-[11px] font-semibold text-emerald-200/90"><i class="fa-regular fa-calendar-check mr-1 text-amber-300"></i>${esc(tglFormatted)}</span>
+                <span class="text-[11px] font-bold text-white text-shadow-video bg-slate-950/35 px-2.5 py-0.5 rounded-full backdrop-blur-[2px]"><i class="fa-regular fa-calendar-check mr-1 text-amber-300"></i>${esc(tglFormatted)}</span>
               </div>
-              <h3 class="text-base sm:text-xl font-black tracking-tight text-white leading-snug">${esc(judulNotif)}</h3>
-              <p class="text-xs text-slate-200/90 leading-relaxed">${esc(subPesan)}</p>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-emerald-200/95">
+              <h3 class="text-base sm:text-xl font-black tracking-tight text-white leading-snug text-shadow-video">${esc(judulNotif)}</h3>
+              <p class="text-xs text-white/95 font-medium leading-relaxed text-shadow-video">${esc(subPesan)}</p>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] font-semibold text-white text-shadow-video">
                 <span><i class="fa-regular fa-clock text-amber-300 mr-1.5"></i>Pukul <b>${esc(jamStr)}</b></span>
-                <span><i class="fa-solid fa-location-dot text-rose-400 mr-1.5"></i><b>${esc(lokasiStr)}</b></span>
+                <span><i class="fa-solid fa-location-dot text-rose-300 mr-1.5"></i><b>${esc(lokasiStr)}</b></span>
               </div>
             </div>
 
-            <div class="shrink-0 bg-slate-950/65 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 shadow-inner">
-              <p class="text-[10px] font-bold text-amber-300 uppercase tracking-widest text-center mb-2.5"><i class="fa-solid fa-hourglass-half mr-1.5"></i>${esc(labelCountdown)}</p>
+            <div class="shrink-0 bg-slate-950/45 backdrop-blur-sm border border-white/30 rounded-2xl p-3.5 sm:p-4 shadow-lg">
+              <p class="text-[10px] font-bold text-amber-200 uppercase tracking-widest text-center mb-2.5 text-shadow-video"><i class="fa-solid fa-hourglass-half mr-1.5"></i>${esc(labelCountdown)}</p>
               <div class="grid grid-cols-4 gap-2 text-center min-w-[235px] sm:min-w-[260px]">
-                <div class="bg-slate-950/80 border border-amber-300/25 rounded-xl py-2 px-1.5"><div id="cd-hari" class="text-lg sm:text-2xl font-black text-amber-300 tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Hari</div></div>
-                <div class="bg-slate-950/80 border border-emerald-400/25 rounded-xl py-2 px-1.5"><div id="cd-jam" class="text-lg sm:text-2xl font-black text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Jam</div></div>
-                <div class="bg-slate-950/80 border border-emerald-400/25 rounded-xl py-2 px-1.5"><div id="cd-menit" class="text-lg sm:text-2xl font-black text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Menit</div></div>
-                <div class="bg-slate-950/80 border border-amber-300/35 rounded-xl py-2 px-1.5"><div id="cd-detik" class="text-lg sm:text-2xl font-black text-emerald-300 tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Detik</div></div>
+                <div class="bg-slate-950/55 border border-amber-300/40 rounded-xl py-2 px-1.5"><div id="cd-hari" class="text-lg sm:text-2xl font-black text-amber-300 tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-200 uppercase tracking-wider mt-1">Hari</div></div>
+                <div class="bg-slate-950/55 border border-white/25 rounded-xl py-2 px-1.5"><div id="cd-jam" class="text-lg sm:text-2xl font-black text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-200 uppercase tracking-wider mt-1">Jam</div></div>
+                <div class="bg-slate-950/55 border border-white/25 rounded-xl py-2 px-1.5"><div id="cd-menit" class="text-lg sm:text-2xl font-black text-white tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-200 uppercase tracking-wider mt-1">Menit</div></div>
+                <div class="bg-slate-950/55 border border-emerald-300/45 rounded-xl py-2 px-1.5"><div id="cd-detik" class="text-lg sm:text-2xl font-black text-emerald-300 tabular-nums leading-none">00</div><div class="text-[9px] font-bold text-slate-200 uppercase tracking-wider mt-1">Detik</div></div>
               </div>
             </div>
           </div>
@@ -2833,7 +3100,7 @@
       renderPaginationUmum(pagContainer, absensiPage, totalPages, startIdx, endIdx, total, "catatan absensi", "gantiHalamanAbsensi");
     }
 
-    // ==================== RIWAYAT PEMBAYARAN PRIBADI (TABEL MENYAMPING LATIHAN KE 1, 2, 3, 4... + CENTANG LUNAS) ====================
+    // ==================== RIWAYAT PEMBAYARAN PRIBADI ====================
     function isStatusPembayaranLunas(status) {
       const s = String(status || "Dikonfirmasi").trim().toLowerCase();
       return s === "dikonfirmasi" || s === "lunas" || s === "terkonfirmasi" || s === "sah";
@@ -2904,7 +3171,6 @@
         items.forEach(tx => {
           const infoLat = hitungInfoLatihanKeItem(tx, semua, detailRayon);
           let latKe = infoLat.latKe;
-          // Jika tanggal yang sama / slot sama belum terisi, simpan; jika sudah terisi cari slot berikutnya
           if (!slotMap[latKe]) slotMap[latKe] = tx;
           else {
             const stBaru = tx.status || tx.status_konfirmasi || "Dikonfirmasi";
@@ -3129,18 +3395,36 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
-      pasangOptimasiInput(); muatDropdownRayonPendaftaran(); muatNomorIndukOtomatis(); muatAnggotaTerdaftarCache();
+      pasangOptimasiInput();
       const savedId = sessionStorage.getItem("anggota_id_login");
       if (savedId) {
         try {
-          const [snap, snapPelatih] = await Promise.all([database.ref("administrasi_digital/anggota/" + savedId).once("value"), database.ref("administrasi_digital/pelatih").once("value")]);
+          const [snap, snapPelatih] = await Promise.all([
+            database.ref("administrasi_digital/anggota/" + savedId).once("value"),
+            database.ref("administrasi_digital/pelatih").once("value")
+          ]);
           const val = snap.val(), st = String(val?.status || "Dikonfirmasi").toLowerCase(), listPelatih = snapPelatih.val() ? Object.values(snapPelatih.val()) : [];
           const uLower = String(val?.username || val?.user || "").trim().toLowerCase(), pPass = String(val?.password || val?.sandi || "");
           if (snap.exists() && st !== "menunggu" && st !== "ditolak" && !isAkunPelatihTerdaftar(listPelatih, uLower, pPass, val)) {
-            anggotaAktif = { ...val, id: val.id || savedId }; bukaPortalAnggota();
-          } else sessionStorage.removeItem("anggota_id_login");
-        } catch (e) { sessionStorage.removeItem("anggota_id_login"); }
+            anggotaAktif = { ...val, id: val.id || savedId };
+            bukaPortalAnggota();
+            return;
+          }
+          sessionStorage.removeItem("anggota_id_login");
+        } catch (e) {
+          sessionStorage.removeItem("anggota_id_login");
+        }
       }
+
+      // Pre-warm cache ringan untuk halaman publik setelah first-paint agar tampilan awal 0ms lag
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          ambilDataPublikTerpadu(false).then(() => {
+            muatDropdownRayonPendaftaran(false);
+            muatNomorIndukOtomatis(false);
+          }).catch(() => {});
+        }, 80);
+      });
     });
   </script>
 </body>
