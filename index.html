@@ -260,7 +260,7 @@
 
   <!-- OVERLAY VIDEO INTRO MURNI (HANYA VIDEO, MOBILE & DESKTOP FRIENDLY) -->
   <div id="modal-video-intro" class="fixed inset-0 z-[95] hidden bg-black items-center justify-center p-0 sm:p-6">
-    <video id="login-intro-video" class="w-full h-full sm:w-auto sm:h-auto sm:max-w-5xl sm:max-h-[88dvh] object-contain sm:rounded-2xl bg-black" playsinline preload="auto">
+    <video id="login-intro-video" class="w-full h-full sm:w-auto sm:h-auto sm:max-w-5xl sm:max-h-[88dvh] object-contain sm:rounded-2xl bg-black" playsinline preload="none">
       <source src="https://raw.githubusercontent.com/2cahaya-digitalsport/ayo-silat-video/main/ayo-silat.mp4" type="video/mp4">
     </video>
   </div>
@@ -1550,62 +1550,87 @@
       if (keHalamanLogin) switchAuthTab("login");
     }
 
-    async function muatAnggotaTerdaftarCache(force = false) {
-      if (cacheAnggotaSudahDimuat && !force) return daftarAnggotaTerdaftarCache;
-      try {
-        const snap = await database.ref("administrasi_digital/anggota").once("value"), val = snap.val();
-        daftarAnggotaTerdaftarCache = val ? Object.values(val).filter(item => { if (!item) return false; const st = String(item.status || "Dikonfirmasi").trim().toLowerCase(); return st !== "menunggu" && st !== "ditolak"; }) : [];
-        cacheAnggotaSudahDimuat = true;
-      } catch (e) { daftarAnggotaTerdaftarCache = []; }
-      return daftarAnggotaTerdaftarCache;
-    }
+    async function cekUserPassTerdaftarCepat(username, password) {
+   const uRaw = String(username || "").trim(), uLower = uRaw.toLowerCase(), pRaw = String(password || "");
+   let userTerpakai = false, passTerpakai = false;
+   const cekAktif = snap => {
+     const val = snap && snap.val();
+     if (!val) return false;
+     return Object.values(val).some(item => {
+       if (!item) return false;
+       const st = String(item.status || "Dikonfirmasi").trim().toLowerCase();
+       return st !== "menunggu" && st !== "ditolak";
+     });
+   };
+   const tasks = [];
+   if (uRaw.length >= 3) {
+     const kandidat = Array.from(new Set([uRaw, uLower, uRaw.toUpperCase()]));
+     tasks.push(
+       Promise.all(kandidat.flatMap(u => [
+         database.ref("administrasi_digital/anggota").orderByChild("username").equalTo(u).limitToFirst(5).once("value").catch(() => null),
+         database.ref("administrasi_digital/anggota").orderByChild("user").equalTo(u).limitToFirst(5).once("value").catch(() => null)
+       ])).then(snaps => { userTerpakai = snaps.some(cekAktif); })
+     );
+   }
+   if (pRaw.length >= 4) {
+     tasks.push(
+       database.ref("administrasi_digital/anggota").orderByChild("password").equalTo(pRaw).limitToFirst(5).once("value").catch(() => null)
+         .then(snap => { passTerpakai = cekAktif(snap); })
+     );
+   }
+   await Promise.all(tasks);
+   return { userTerpakai, passTerpakai };
+ }
 
-    async function hitungNomorIndukBerikutnya() {
-      let maxNum = 0;
-      const cekList = list => {
-        if (!Array.isArray(list)) return;
-        list.forEach(item => {
-          if (!item || typeof item !== "object") return;
-          const rawNia = String(item.nia || item.nomor_induk || item.no_induk || item.no_anggota || "").trim();
-          const m = rawNia.match(/^(?:[A-Z]{1,8}[-_\s]*)?(\d{1,6})$/i) || rawNia.match(/(?:ASC|RJP|PN)[-_]?(\d+)/i);
-          if (m) {
-            const angka = parseInt(m[1], 10);
-            if (!isNaN(angka) && angka > maxNum) maxNum = angka;
-          }
-        });
-      };
-      try {
-        const [snapAnggota, snapPersetujuan, snapBaru] = await Promise.all([
-          database.ref("administrasi_digital/anggota").once("value").catch(() => null),
-          database.ref("administrasi_digital/persetujuan_admin").once("value").catch(() => null),
-          database.ref("administrasi_digital/anggota_baru").once("value").catch(() => null)
-        ]);
-        if (snapAnggota && snapAnggota.val()) cekList(Object.values(snapAnggota.val()));
-        if (snapPersetujuan && snapPersetujuan.val()) cekList(Object.values(snapPersetujuan.val()));
-        if (snapBaru && snapBaru.val()) cekList(Object.values(snapBaru.val()));
-      } catch (e) {}
-      return `ASC-${String(maxNum + 1).padStart(4, "0")}`;
-    }
+ async function hitungNomorIndukBerikutnya() {
+   let maxNum = 0;
+   const cekSnap = snap => {
+     const val = snap && snap.val();
+     if (!val || typeof val !== "object") return;
+     Object.values(val).forEach(item => {
+       if (!item || typeof item !== "object") return;
+       const rawNia = String(item.nia || item.nomor_induk || item.no_induk || item.no_anggota || "").trim();
+       const m = rawNia.match(/^(?:[A-Z]{1,8}[-_\s]*)?(\d{1,6})$/i) || rawNia.match(/(?:ASC|RJP|PN)[-_]?(\d+)/i);
+       if (m) {
+         const angka = parseInt(m[1], 10);
+         if (!isNaN(angka) && angka > maxNum) maxNum = angka;
+       }
+     });
+   };
+   try {
+     const ambilTerakhir = path => Promise.all([
+       database.ref("administrasi_digital/" + path).orderByChild("nia").startAt("ASC-").endAt("ASC-\uf8ff").limitToLast(5).once("value").catch(() => null),
+       database.ref("administrasi_digital/" + path).limitToLast(5).once("value").catch(() => null)
+     ]);
+     const hasil = await Promise.all([
+       ambilTerakhir("anggota"),
+       ambilTerakhir("persetujuan_admin"),
+       ambilTerakhir("anggota_baru")
+     ]);
+     hasil.flat().forEach(cekSnap);
+   } catch (e) {}
+   return `ASC-${String(maxNum + 1).padStart(4, "0")}`;
+ }
 
-    async function muatNomorIndukOtomatis() {
-      const el = document.getElementById("reg-nia"); if (!el) return;
-      el.value = "Memuat..."; el.value = await hitungNomorIndukBerikutnya();
-    }
+ async function muatNomorIndukOtomatis() {
+   const el = document.getElementById("reg-nia"); if (!el) return;
+   el.value = "Memuat..."; el.value = await hitungNomorIndukBerikutnya();
+ }
 
-    function switchAuthTab(tab) {
-      const formLogin = document.getElementById("form-login-anggota"), formDaftar = document.getElementById("form-daftar-peserta"), btnLogin = document.getElementById("btn-tab-login"), btnDaftar = document.getElementById("btn-tab-daftar"), authCard = document.getElementById("auth-card");
-      document.getElementById("login-error").classList.add("hidden"); document.getElementById("daftar-error").classList.add("hidden"); document.getElementById("daftar-success").classList.add("hidden");
-      if (tab === "daftar") {
-        formLogin.classList.add("hidden"); formDaftar.classList.remove("hidden"); authCard.classList.remove("max-w-md"); authCard.classList.add("max-w-3xl");
-        btnDaftar.classList.add("bg-white", "text-emerald-700", "shadow-sm"); btnDaftar.classList.remove("text-slate-500");
-        btnLogin.classList.remove("bg-white", "text-emerald-700", "shadow-sm"); btnLogin.classList.add("text-slate-500");
-        muatDropdownRayonPendaftaran(); muatNomorIndukOtomatis(); muatAnggotaTerdaftarCache().then(() => periksaKredensialDaftarResponsif());
-      } else {
-        formDaftar.classList.add("hidden"); formLogin.classList.remove("hidden"); authCard.classList.remove("max-w-3xl"); authCard.classList.add("max-w-md");
-        btnLogin.classList.add("bg-white", "text-emerald-700", "shadow-sm"); btnLogin.classList.remove("text-slate-500");
-        btnDaftar.classList.remove("bg-white", "text-emerald-700", "shadow-sm"); btnDaftar.classList.add("text-slate-500");
-      }
-    }
+ function switchAuthTab(tab) {
+   const formLogin = document.getElementById("form-login-anggota"), formDaftar = document.getElementById("form-daftar-peserta"), btnLogin = document.getElementById("btn-tab-login"), btnDaftar = document.getElementById("btn-tab-daftar"), authCard = document.getElementById("auth-card");
+   document.getElementById("login-error").classList.add("hidden"); document.getElementById("daftar-error").classList.add("hidden"); document.getElementById("daftar-success").classList.add("hidden");
+   if (tab === "daftar") {
+     formLogin.classList.add("hidden"); formDaftar.classList.remove("hidden"); authCard.classList.remove("max-w-md"); authCard.classList.add("max-w-3xl");
+     btnDaftar.classList.add("bg-white", "text-emerald-700", "shadow-sm"); btnDaftar.classList.remove("text-slate-500");
+     btnLogin.classList.remove("bg-white", "text-emerald-700", "shadow-sm"); btnLogin.classList.add("text-slate-500");
+     muatDropdownRayonPendaftaran(); muatNomorIndukOtomatis();
+   } else {
+     formDaftar.classList.add("hidden"); formLogin.classList.remove("hidden"); authCard.classList.remove("max-w-3xl"); authCard.classList.add("max-w-md");
+     btnLogin.classList.add("bg-white", "text-emerald-700", "shadow-sm"); btnLogin.classList.remove("text-slate-500");
+     btnDaftar.classList.remove("bg-white", "text-emerald-700", "shadow-sm"); btnDaftar.classList.add("text-slate-500");
+   }
+ }
 
     async function muatDropdownRayonPendaftaran() {
       const select = document.getElementById("reg-rayon"); if (!select) return;
@@ -1654,10 +1679,10 @@
           const img = new Image();
           img.onerror = () => resolve(e.target.result);
           img.onload = () => {
-            const maxDim = 900; let w = img.width, h = img.height;
+            const maxDim = 500; let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
             const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.8));
+            resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.65));
           };
           img.src = e.target.result;
         };
@@ -1665,34 +1690,51 @@
       });
     }
 
-    function periksaKredensialDaftarResponsif() {
-      const uEl = document.getElementById("reg-user"), pEl = document.getElementById("reg-pass"), uFb = document.getElementById("reg-user-feedback"), pFb = document.getElementById("reg-pass-feedback"), warnBox = document.getElementById("reg-cred-warning"), warnText = document.getElementById("reg-cred-warning-text");
-      if (!uEl || !pEl || !uFb || !pFb || !warnBox || !warnText) return { userTerpakai: false, passTerpakai: false, sama: false };
-      if (!cacheAnggotaSudahDimuat) muatAnggotaTerdaftarCache().then(() => periksaKredensialDaftarResponsif());
-      const uRaw = uEl.value.trim(), uLower = uRaw.toLowerCase(), pRaw = pEl.value;
-      const userTerpakai = Boolean(uLower && daftarAnggotaTerdaftarCache.some(item => String(item.username || item.user || "").trim().toLowerCase() === uLower));
-      const passTerpakai = Boolean(pRaw && daftarAnggotaTerdaftarCache.some(item => String(item.password || item.sandi || "") === pRaw));
-      const sama = Boolean(uLower && pRaw.trim() && uLower === pRaw.trim().toLowerCase()), adaSpasi = /\s/.test(uRaw);
-      const baseInputCls = "w-full py-2 bg-slate-50 border rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 transition-colors ";
-      if (userTerpakai) { uEl.className = baseInputCls + "px-3 border-rose-400 focus:ring-rose-500/30 focus:border-rose-500 bg-rose-50/50"; uFb.className = "text-[10px] font-bold text-rose-600 mt-1 leading-snug flex items-center gap-1"; uFb.innerHTML = `<i class="fa-solid fa-circle-xmark shrink-0"></i><span>User sudah digunakan anggota terdaftar.</span>`; }
-      else if (adaSpasi) { uEl.className = baseInputCls + "px-3 border-rose-400 focus:ring-rose-500/30 focus:border-rose-500"; uFb.className = "text-[10px] font-bold text-rose-600 mt-1 leading-snug flex items-center gap-1"; uFb.innerHTML = `<i class="fa-solid fa-circle-exclamation shrink-0"></i><span>User tidak boleh mengandung spasi.</span>`; }
-      else if (uRaw.length >= 3) { uEl.className = baseInputCls + "px-3 border-emerald-400 focus:ring-emerald-500/30 focus:border-emerald-500"; uFb.className = "text-[10px] font-bold text-emerald-700 mt-1 leading-snug flex items-center gap-1"; uFb.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i><span>User belum digunakan anggota terdaftar.</span>`; }
-      else { uEl.className = baseInputCls + "px-3 border-slate-200 focus:ring-emerald-500/30 focus:border-emerald-500"; uFb.className = "hidden"; uFb.innerHTML = ""; }
+    let regCredCheckSeq = 0;
+ let regCredRemoteStatus = { user: "", pass: "", userTerpakai: false, passTerpakai: false };
 
-      if (passTerpakai) { pEl.className = baseInputCls + "pl-3 pr-9 border-rose-400 focus:ring-rose-500/30 focus:border-rose-500 bg-rose-50/50"; pFb.className = "text-[10px] font-bold text-rose-600 mt-1 leading-snug flex items-center gap-1"; pFb.innerHTML = `<i class="fa-solid fa-circle-xmark shrink-0"></i><span>Password sudah digunakan anggota terdaftar.</span>`; }
-      else if (sama) { pEl.className = baseInputCls + "pl-3 pr-9 border-amber-400 focus:ring-amber-500/30 focus:border-amber-500 bg-amber-50/40"; pFb.className = "text-[10px] font-bold text-amber-700 mt-1 leading-snug flex items-center gap-1"; pFb.innerHTML = `<i class="fa-solid fa-triangle-exclamation shrink-0"></i><span>Password tidak boleh sama dengan User.</span>`; }
-      else if (pRaw.length >= 4) { pEl.className = baseInputCls + "pl-3 pr-9 border-emerald-400 focus:ring-emerald-500/30 focus:border-emerald-500"; pFb.className = "text-[10px] font-bold text-emerald-700 mt-1 leading-snug flex items-center gap-1"; pFb.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i><span>Password belum digunakan anggota terdaftar.</span>`; }
-      else { pEl.className = baseInputCls + "pl-3 pr-9 border-slate-200 focus:ring-emerald-500/30 focus:border-emerald-500"; pFb.className = "hidden"; pFb.innerHTML = ""; }
+ const jadwalkanCekKredensialDaftar = debounce(async () => {
+   const uEl = document.getElementById("reg-user"), pEl = document.getElementById("reg-pass");
+   if (!uEl || !pEl) return;
+   const uRaw = uEl.value.trim(), pRaw = pEl.value;
+   if (uRaw.length < 3 && pRaw.length < 4) return;
+   const seq = ++regCredCheckSeq;
+   const hasil = await cekUserPassTerdaftarCepat(uRaw, pRaw);
+   if (seq !== regCredCheckSeq) return;
+   regCredRemoteStatus = { user: uRaw.toLowerCase(), pass: pRaw, userTerpakai: hasil.userTerpakai, passTerpakai: hasil.passTerpakai };
+   periksaKredensialDaftarResponsif(true);
+ }, 450);
 
-      const pesanWarn = [];
-      if (userTerpakai) pesanWarn.push("User sudah digunakan oleh anggota terdaftar.");
-      if (passTerpakai) pesanWarn.push("Password sudah digunakan oleh anggota terdaftar.");
-      if (sama) pesanWarn.push("User dan Password terdeteksi sama.");
-      if (pesanWarn.length) { warnText.innerText = pesanWarn.join(" ") + " Silakan gunakan kombinasi lain."; warnBox.classList.remove("hidden"); }
-      else warnBox.classList.add("hidden");
-      return { userTerpakai, passTerpakai, sama };
-    }
+ function periksaKredensialDaftarResponsif(dariServer = false) {
+   const uEl = document.getElementById("reg-user"), pEl = document.getElementById("reg-pass"), uFb = document.getElementById("reg-user-feedback"), pFb = document.getElementById("reg-pass-feedback"), warnBox = document.getElementById("reg-cred-warning"), warnText = document.getElementById("reg-cred-warning-text");
+   if (!uEl || !pEl || !uFb || !pFb || !warnBox || !warnText) return { userTerpakai: false, passTerpakai: false, sama: false };
+   const uRaw = uEl.value.trim(), uLower = uRaw.toLowerCase(), pRaw = pEl.value;
+   if (!dariServer && (regCredRemoteStatus.user !== uLower || regCredRemoteStatus.pass !== pRaw)) {
+     regCredRemoteStatus = { user: uLower, pass: pRaw, userTerpakai: false, passTerpakai: false };
+     jadwalkanCekKredensialDaftar();
+   }
+   const userTerpakai = Boolean(uLower && regCredRemoteStatus.user === uLower && regCredRemoteStatus.userTerpakai);
+   const passTerpakai = Boolean(pRaw && regCredRemoteStatus.pass === pRaw && regCredRemoteStatus.passTerpakai);
+   const sama = Boolean(uLower && pRaw.trim() && uLower === pRaw.trim().toLowerCase()), adaSpasi = /\s/.test(uRaw);
+   const baseInputCls = "w-full py-2 bg-slate-50 border rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 transition-colors ";
+   if (userTerpakai) { uEl.className = baseInputCls + "px-3 border-rose-400 focus:ring-rose-500/30 focus:border-rose-500 bg-rose-50/50"; uFb.className = "text-[10px] font-bold text-rose-600 mt-1 leading-snug flex items-center gap-1"; uFb.innerHTML = `<i class="fa-solid fa-circle-xmark shrink-0"></i><span>User sudah digunakan anggota terdaftar.</span>`; }
+   else if (adaSpasi) { uEl.className = baseInputCls + "px-3 border-rose-400 focus:ring-rose-500/30 focus:border-rose-500"; uFb.className = "text-[10px] font-bold text-rose-600 mt-1 leading-snug flex items-center gap-1"; uFb.innerHTML = `<i class="fa-solid fa-circle-exclamation shrink-0"></i><span>User tidak boleh mengandung spasi.</span>`; }
+   else if (uRaw.length >= 3) { uEl.className = baseInputCls + "px-3 border-emerald-400 focus:ring-emerald-500/30 focus:border-emerald-500"; uFb.className = "text-[10px] font-bold text-emerald-700 mt-1 leading-snug flex items-center gap-1"; uFb.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i><span>User belum digunakan anggota terdaftar.</span>`; }
+   else { uEl.className = baseInputCls + "px-3 border-slate-200 focus:ring-emerald-500/30 focus:border-emerald-500"; uFb.className = "hidden"; uFb.innerHTML = ""; }
 
+   if (passTerpakai) { pEl.className = baseInputCls + "pl-3 pr-9 border-rose-400 focus:ring-rose-500/30 focus:border-rose-500 bg-rose-50/50"; pFb.className = "text-[10px] font-bold text-rose-600 mt-1 leading-snug flex items-center gap-1"; pFb.innerHTML = `<i class="fa-solid fa-circle-xmark shrink-0"></i><span>Password sudah digunakan anggota terdaftar.</span>`; }
+   else if (sama) { pEl.className = baseInputCls + "pl-3 pr-9 border-amber-400 focus:ring-amber-500/30 focus:border-amber-500 bg-amber-50/40"; pFb.className = "text-[10px] font-bold text-amber-700 mt-1 leading-snug flex items-center gap-1"; pFb.innerHTML = `<i class="fa-solid fa-triangle-exclamation shrink-0"></i><span>Password tidak boleh sama dengan User.</span>`; }
+   else if (pRaw.length >= 4) { pEl.className = baseInputCls + "pl-3 pr-9 border-emerald-400 focus:ring-emerald-500/30 focus:border-emerald-500"; pFb.className = "text-[10px] font-bold text-emerald-700 mt-1 leading-snug flex items-center gap-1"; pFb.innerHTML = `<i class="fa-solid fa-circle-check shrink-0"></i><span>Password belum digunakan anggota terdaftar.</span>`; }
+   else { pEl.className = baseInputCls + "pl-3 pr-9 border-slate-200 focus:ring-emerald-500/30 focus:border-emerald-500"; pFb.className = "hidden"; pFb.innerHTML = ""; }
+
+   const pesanWarn = [];
+   if (userTerpakai) pesanWarn.push("User sudah digunakan oleh anggota terdaftar.");
+   if (passTerpakai) pesanWarn.push("Password sudah digunakan oleh anggota terdaftar.");
+   if (sama) pesanWarn.push("User dan Password terdeteksi sama.");
+   if (pesanWarn.length) { warnText.innerText = pesanWarn.join(" ") + " Silakan gunakan kombinasi lain."; warnBox.classList.remove("hidden"); }
+   else warnBox.classList.add("hidden");
+   return { userTerpakai, passTerpakai, sama };
+ }
     async function prosesDaftarPeserta(event) {
       event.preventDefault();
       const errorBox = document.getElementById("daftar-error"), errorText = document.getElementById("daftar-error-text"), successBox = document.getElementById("daftar-success"), btn = document.getElementById("btn-daftar");
@@ -1724,13 +1766,13 @@
 
       btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Mengirim Pendaftaran...</span>`;
       try {
-        const anggotaTerdaftar = await muatAnggotaTerdaftarCache(true), cekLive = periksaKredensialDaftarResponsif(), userLower = username.toLowerCase();
-        if (cekLive.userTerpakai || anggotaTerdaftar.some(item => String(item.username || item.user || "").trim().toLowerCase() === userLower)) {
-          errorText.innerText = "User (username) sudah digunakan oleh anggota terdaftar. Silakan gunakan username lain."; errorBox.classList.remove("hidden"); return;
-        }
-        if (cekLive.passTerpakai || anggotaTerdaftar.some(item => String(item.password || item.sandi || "") === password)) {
-          errorText.innerText = "Password sudah digunakan oleh anggota terdaftar. Silakan gunakan password lain."; errorBox.classList.remove("hidden"); return;
-        }
+        const cekRemote = await cekUserPassTerdaftarCepat(username, password);
+     if (cekRemote.userTerpakai) {
+       errorText.innerText = "User (username) sudah digunakan oleh anggota terdaftar. Silakan gunakan username lain."; errorBox.classList.remove("hidden"); return;
+     }
+     if (cekRemote.passTerpakai) {
+       errorText.innerText = "Password sudah digunakan oleh anggota terdaftar. Silakan gunakan password lain."; errorBox.classList.remove("hidden"); return;
+     }
 
         const niaOtomatis = await hitungNomorIndukBerikutnya();
         document.getElementById("reg-nia").value = niaOtomatis;
@@ -1815,7 +1857,13 @@
 
       btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa Akun...</span>`;
       try {
-        const [snapAnggota, snapPelatih] = await Promise.all([database.ref("administrasi_digital/anggota").once("value"), database.ref("administrasi_digital/pelatih").once("value")]);
+        const [snapCepat, snapPelatih] = await Promise.all([
+  database.ref("administrasi_digital/anggota").orderByChild("username").equalTo(userInput).once("value"),
+  database.ref("administrasi_digital/pelatih").once("value")
+]);
+const snapAnggota = snapCepat.exists()
+  ? snapCepat
+  : await database.ref("administrasi_digital/anggota").once("value");
         const rawAnggota = snapAnggota.val(), rawPelatih = snapPelatih.val();
         const listAnggota = rawAnggota ? Object.entries(rawAnggota).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
         const listPelatih = rawPelatih ? Object.entries(rawPelatih).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
@@ -1898,7 +1946,8 @@
       if (listenersAktif) {
         ["anggota", "absensi", "pengajuan_absensi", "kas_anggota", "pengajuan_pembayaran", "jatuh_tempo_pembayaran", "tagihan_pembayaran", "notifikasi_pembayaran", "pengaturan_pembayaran", "pengaturan_kas", "jenis_pembayaran", "pengaturan_pembayaran_rayon", "notifikasi_pembayaran_rayon", "agenda", "rayon", "kelas", "pelatih", "administrasi", "raport_submenu", "raport_submenu_per_tanggal", "raport_kriteria", "raport_kriteria_per_tanggal", "raport_pengaturan_rayon"].forEach(n => database.ref("administrasi_digital/" + n).off());
         if (anggotaIdLama) {
-          database.ref("administrasi_digital/raport_nilai/" + anggotaIdLama).off();
+         database.ref("administrasi_digital/anggota/" + anggotaIdLama).off();
+         database.ref("administrasi_digital/raport_nilai/" + anggotaIdLama).off();
           database.ref("administrasi_digital/penilaian_hasil/" + anggotaIdLama).off();
           database.ref("administrasi_digital/riwayat_nilai_anggota/" + anggotaIdLama).off();
           database.ref("administrasi_digital/raport_anggota/" + anggotaIdLama).off();
@@ -1919,23 +1968,25 @@
       listenersAktif = true;
       const myId = String(anggotaAktif.id);
 
-      database.ref("administrasi_digital/anggota").on("value", snap => {
-        const val = snap.val(), allAnggota = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
-        dataAnggota = allAnggota.filter(a => { const st = String(a.status || "Dikonfirmasi").toLowerCase(); return st !== "menunggu" && st !== "ditolak"; });
-        const terbaru = dataAnggota.find(a => String(a.id) === myId);
-        if (terbaru) { anggotaAktif = terbaru; renderBiodata(); jadwalkanSinkronRiwayatNilai(); }
-        if (tabAktif === "dashboard") renderDashboard(); else if (tabAktif === "absensi") renderAbsensiPribadi(); else if (tabAktif === "riwayat") renderRiwayatPembayaran();
-        perbaruiBadgeNotifHeader();
-      });
+      database.ref("administrasi_digital/anggota/" + myId).on("value", snap => {
+  if (!snap.exists()) return;
+  anggotaAktif = { ...snap.val(), id: snap.val().id || myId };
+  renderBiodata();
+  jadwalkanSinkronRiwayatNilai();
+  if (tabAktif === "dashboard") renderDashboard();
+  else if (tabAktif === "absensi") renderAbsensiPribadi();
+  else if (tabAktif === "riwayat") renderRiwayatPembayaran();
+  perbaruiBadgeNotifHeader();
+});
 
-      database.ref("administrasi_digital/absensi").on("value", snap => {
-        const val = snap.val(); dataAbsensi = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
-        dataAbsensi.sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0));
-        if (tabAktif === "dashboard") renderNotifikasiAbsensiOtomatis();
-        if (tabAktif === "absensi") renderAbsensiPribadi();
-        if (tabAktif === "riwayat-nilai") renderRiwayatNilai();
-        perbaruiBadgeNotifHeader();
-      }, () => { dataAbsensi = []; });
+      database.ref("administrasi_digital/absensi").orderByChild("peserta_id").equalTo(myId).on("value", snap => {
+     const val = snap.val(); dataAbsensi = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
+     dataAbsensi.sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0));
+     if (tabAktif === "dashboard") renderNotifikasiAbsensiOtomatis();
+     if (tabAktif === "absensi") renderAbsensiPribadi();
+     if (tabAktif === "riwayat-nilai") renderRiwayatNilai();
+     perbaruiBadgeNotifHeader();
+   }, () => { dataAbsensi = []; });
 
       database.ref("administrasi_digital/pengajuan_absensi").on("value", snap => {
         const val = snap.val(); dataPengajuanAbsensi = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
@@ -1951,11 +2002,11 @@
         perbaruiBadgeNotifHeader();
       };
 
-      database.ref("administrasi_digital/kas_anggota").on("value", snap => {
-        const val = snap.val(); dataKasAnggota = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
-        dataKasAnggota.sort((a, b) => (new Date(b.tanggal || 0) - new Date(a.tanggal || 0)) || String(b.id || "").localeCompare(String(a.id || "")));
-        refreshPembayaranUI();
-      }, () => { dataKasAnggota = []; });
+      database.ref("administrasi_digital/kas_anggota").orderByChild("anggota_id").equalTo(myId).on("value", snap => {
+     const val = snap.val(); dataKasAnggota = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
+     dataKasAnggota.sort((a, b) => (new Date(b.tanggal || 0) - new Date(a.tanggal || 0)) || String(b.id || "").localeCompare(String(a.id || "")));
+     refreshPembayaranUI();
+   }, () => { dataKasAnggota = []; });
 
       database.ref("administrasi_digital/pengajuan_pembayaran").on("value", snap => {
         const val = snap.val(); dataPengajuanPembayaran = val ? Object.entries(val).map(([key, item]) => ({ ...item, id: item.id || key })) : [];
@@ -2048,11 +2099,7 @@
       }, () => { raportAnggotaSync = null; });
       database.ref("administrasi_digital/raport_pengaturan_rayon").on("value", snap => { raportPengaturanRayon = snap.val() || {}; if (tabAktif === "riwayat-nilai") renderRiwayatNilai(); }, () => { raportPengaturanRayon = {}; });
 
-      database.ref("administrasi_digital/agenda").on("value", snap => {
-        const val = snap.val(); dataAgenda = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
-        dataAgenda.sort((a, b) => new Date(b.tanggal_kegiatan || 0) - new Date(a.tanggal_kegiatan || 0));
-        if (tabAktif === "agenda") renderAgenda(); perbaruiBadgeNotifHeader();
-      });
+   
 
       const gabungRayonKelas = async () => {
         try {
@@ -2068,16 +2115,12 @@
           if (tabAktif === "dashboard") renderDashboard(); else if (tabAktif === "absensi") renderAbsensiPribadi(); else if (tabAktif === "riwayat") renderRiwayatPembayaran(); else if (tabAktif === "riwayat-nilai") renderRiwayatNilai();
         } catch (e) {}
       };
-      database.ref("administrasi_digital/rayon").on("value", gabungRayonKelas);
+      gabungRayonKelas () ;
       database.ref("administrasi_digital/kelas").on("value", gabungRayonKelas);
 
       database.ref("administrasi_digital/pelatih").on("value", snap => { const val = snap.val(); dataPelatih = val ? Object.values(val) : []; }, () => { dataPelatih = []; });
-      database.ref("administrasi_digital/administrasi").on("value", snap => {
-        const val = snap.val(); dataSurat = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
-        dataSurat.sort((a, b) => new Date(b.tanggal_surat || 0) - new Date(a.tanggal_surat || 0));
-        if (tabAktif === "surat") renderAdministrasiSurat(); perbaruiBadgeNotifHeader();
-      });
-    }
+}
+      
 
     // ==================== NOTIFIKASI PEMBAYARAN & TERLAMBAT BAYAR SESUAI INPUT PELATIH ====================
     function getDaftarJatuhTempoAktif() {
@@ -2339,7 +2382,7 @@
       return list.sort((a, b) => (b.ts - a.ts) || String(b.nid).localeCompare(String(a.nid)));
     }
 
-    function perbaruiBadgeNotifHeader() {
+    function _perbaruiBadgeNotifHeaderAsli() {
       const list = getDaftarNotifikasiAnggota(), unread = list.filter(n => !readNotifIds.has(n.nid)).length;
       const badge = document.getElementById("header-notif-badge"), icon = document.getElementById("header-notif-icon"), btn = document.getElementById("btn-header-notif");
       if (badge && icon && btn) {
@@ -2350,6 +2393,7 @@
       const modal = document.getElementById("modal-notifikasi");
       if (modal && !modal.classList.contains("hidden")) renderModalNotifikasi();
     }
+const perbaruiBadgeNotifHeader = debounce(_perbaruiBadgeNotifHeaderAsli, 350);
 
     function bukaModalNotifikasi() { renderModalNotifikasi(); const m = document.getElementById("modal-notifikasi"); if (m) { m.classList.remove("hidden"); m.classList.add("flex"); } }
     function tutupModalNotifikasi() { const m = document.getElementById("modal-notifikasi"); if (m) { m.classList.add("hidden"); m.classList.remove("flex"); } }
@@ -3739,7 +3783,32 @@
     }
 
     // ==================== AGENDA (TABEL + PAGINATION 10 NOMOR) & SURAT ====================
-    function renderAgenda(resetPage = false) {
+   let agendaSudahDimuat = false, suratSudahDimuat = false;
+ async function muatDanRenderAgenda() {
+   if (!agendaSudahDimuat) {
+     try {
+       const snap = await database.ref("administrasi_digital/agenda").limitToLast(20).once("value");
+       const val = snap.val();
+       dataAgenda = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
+       dataAgenda.sort((a, b) => new Date(b.tanggal_kegiatan || 0) - new Date(a.tanggal_kegiatan || 0));
+       agendaSudahDimuat = true;
+     } catch (e) {}
+   }
+   renderAgenda();
+ }
+ async function muatDanRenderSurat() {
+   if (!suratSudahDimuat) {
+     try {
+       const snap = await database.ref("administrasi_digital/administrasi").limitToLast(20).once("value");
+       const val = snap.val();
+       dataSurat = val ? Object.entries(val).map(([k, v]) => ({ ...v, id: (v && v.id) || k })) : [];
+       dataSurat.sort((a, b) => new Date(b.tanggal_surat || 0) - new Date(a.tanggal_surat || 0));
+       suratSudahDimuat = true;
+     } catch (e) {}
+   }
+   renderAdministrasiSurat();
+ }
+ function renderAgenda(resetPage = false) {
       if (resetPage) agendaPage = 1;
       const tbody = document.getElementById("tbody-agenda"), pagContainer = document.getElementById("pagination-agenda");
       const q = (document.getElementById("cari-agenda")?.value || "").toLowerCase();
@@ -3822,8 +3891,8 @@
       else if (tab === "absensi") renderAbsensiPribadi();
       else if (tab === "riwayat") renderRiwayatPembayaran();
       else if (tab === "riwayat-nilai") renderRiwayatNilai();
-      else if (tab === "agenda") renderAgenda();
-      else if (tab === "surat") renderAdministrasiSurat();
+      else if (tab === "agenda") muatDanRenderAgenda();
+      else if (tab === "surat") muatDanRenderSurat();
       if (sidebarTerbuka) setSidebar(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -3836,7 +3905,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
-      pasangOptimasiInput(); muatDropdownRayonPendaftaran(); muatNomorIndukOtomatis(); muatAnggotaTerdaftarCache();
+      pasangOptimasiInput();
       const savedId = sessionStorage.getItem("anggota_id_login");
       if (savedId) {
         try {
